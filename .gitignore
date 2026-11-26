@@ -1,0 +1,43 @@
+# Secrets & local env
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.token
+*credentials*.json
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+dist/
+build/
+*.egg-info/
+
+# Heavy GIS / Remote Sensing / Rebuildable DBs / Media (keep out of Git)
+*.tif
+*.tiff
+*.duckdb
+*.duckdb.wal
+*.laz
+*.las
+*.gdb/
+*.mxd
+*.aprx
+*.mp4
+*.mov
+*.zip
+logs/
+.cache/
+local_scratch/

@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this software or dataset, please cite it as below."
+title: "Automated Winter Shoreline Tracking on Armored Beaches with 3-m CubeSat Imagery"
+authors:
+  - family-names: "Rojas"
+    given-names: "James"
+version: "1.0.0"
+date-released: "2026-11-26"
+url: "https://github.com/jnrojasc/cubesat-armored-shoreline"
+license: MIT
+keywords:
+  - coastal-remote-sensing
+  - planetscope
+  - cubesat
+  - shoreline-extraction
+  - el-nino
+  - oceanside

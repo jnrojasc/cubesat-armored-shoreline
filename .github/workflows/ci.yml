@@ -1,0 +1,21 @@
+name: CI Sanity Checks
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  syntax-and-hygiene:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Verify Python syntax
+        run: python -m py_compile config_v3.py geom_v3.py run_all_v3.py step_p*.py tests/test_v3_invariants.py

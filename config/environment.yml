@@ -1,0 +1,78 @@
+# Master Conda/Mamba Environment for:
+# PlanetScope Shoreline Methods — El Niño Monitoring (OPC Track 1)
+# Compatible with both:
+#   - Mac mini M4 Pro (Apple Silicon osx-arm64 via Miniforge)
+#   - Windows 11 Workstation (win-64 via Miniforge/Conda)
+#
+# Usage:
+#   mamba env create -f config/environment.yml
+#   mamba activate coastsat-planet-gee
+
+name: coastsat-planet-gee
+
+channels:
+  - conda-forge
+  - nodefaults
+
+dependencies:
+  - python=3.11
+  # Core Geospatial & Vector/Raster I/O (native arm64 & win-64 binaries)
+  - gdal>=3.8
+  - proj>=9.3
+  - geos>=3.12
+  - geopandas>=1.0
+  - shapely>=2.0
+  - rasterio>=1.3
+  - rioxarray>=0.15
+  - xarray>=2024.1
+  - netcdf4>=1.6
+  - pyproj>=3.6
+  - fiona>=1.9
+  - cartopy>=0.22
+
+  # Cloud-First Google Earth Engine & Planet API
+  - earthengine-api>=0.1.400
+  - geemap>=0.32
+  - google-cloud-storage>=2.14
+
+  # Co-registration & Image Processing (CoastSat + AROSICS dependencies)
+  - arosics>=1.11
+  - scikit-image>=0.22
+  - scipy>=1.12
+  - numpy>=1.26
+  - pandas>=2.2
+  - matplotlib>=3.8
+
+  # High-Speed Analytical Storage (GeoParquet & DuckDB Spatial)
+  - pyarrow>=15.0
+  - duckdb>=1.0
+
+  # LiDAR / Survey Curation & Tides (San Diego Benchmark Validation)
+  - pdal>=2.6
+  - python-pdal>=3.2
+  - laspy>=2.5
+  - utide>=0.3
+
+  # Interactive Notebooks & OPC Track 1 Dashboard
+  - jupyterlab>=4.1
+  - ipywidgets>=8.1
+  - holoviews>=1.18
+  - hvplot>=0.9
+  - datashader>=0.16
+  - panel>=1.4
+  - streamlit>=1.35
+  - leafmap>=0.32
+
+  # Utilities
+  - python-dotenv>=1.0
+  - tqdm>=4.66
+  - pip
+  - pip:
+      - planet>=2.8
+      - pyTMD>=2.1
+      - google-generativeai>=0.8
+
+# CoastSat and CoastSat.PlanetScope are NOT on PyPI. Clone them OUTSIDE Google Drive
+# (e.g. ~/code/ on the Mac mini, C:/code/ on Windows) and add them to PYTHONPATH:
+#   git clone https://github.com/kvos/CoastSat.git
+#   git clone https://github.com/ydoherty/CoastSat.PlanetScope.git

@@ -1,0 +1,16 @@
+# Enforce LF line endings across Windows & macOS
+* text=auto eol=lf
+
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary files
+*.png binary
+*.jpg binary
+*.pdf binary
+*.parquet binary
+*.tif binary
+*.tiff binary
+*.gpkg binary
+*.mp4 binary
+*.webm binary
