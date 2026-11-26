@@ -9,7 +9,28 @@ import contextlib, fcntl, hashlib, json, os, re, shutil, sys, uuid
 from pathlib import Path
 
 V3_ROOT = Path(__file__).resolve().parent
-BRONZE_ROOT = V3_ROOT.parent / "PlanetScope Shoreline Methods - El niño Monitoring "
+
+def _resolve_bronze_root() -> Path:
+    env = os.getenv("CUBESAT_BRONZE_ROOT")
+    if env and Path(env).expanduser().exists():
+        return Path(env).expanduser().resolve()
+    rel = Path("20_Investigacion") / "Coastal_Modeling" / "PlanetScope Shoreline Methods - El niño Monitoring "
+    candidates = [
+        V3_ROOT.parent / "PlanetScope Shoreline Methods - El niño Monitoring ",
+        Path.home() / "GoogleDrive" / rel,
+        Path("G:/My Drive") / rel,
+    ]
+    cs = Path.home() / "Library" / "CloudStorage"
+    if cs.exists():
+        for gd in sorted(cs.glob("GoogleDrive-*")):
+            for md in ("My Drive", "Mi unidad"):
+                candidates.append(gd / md / rel)
+    for c in candidates:
+        if c.exists():
+            return c
+    return candidates[0]
+
+BRONZE_ROOT = _resolve_bronze_root()
 REPO_ROOT = BRONZE_ROOT  # spec alias
 
 SCRATCH_BASE = Path.home() / ".cache" / "planetscope_scratch"
