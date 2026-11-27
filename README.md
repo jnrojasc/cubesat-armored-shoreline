@@ -2,6 +2,8 @@
 
 Standalone, fully automated single-winter shoreline extraction and blind validation pipeline using **3.0 m PlanetScope SuperDove Surface Reflectance (`PSB.SD`)** imagery along the **Oceanside Littoral Cell, California (2023–24 El Niño winter)**.
 
+**Live Geoportal:** https://jnrojasc.github.io/cubesat-armored-shoreline/
+
 ## Key Results
 - **Study Area:** 3.9 km armored & sandy coastline (`53` USGS shore-normal transects, `EPSG:26911`, Oct 2023 – Apr 2024).
 - **Blind Ground Truth:** `6` fixed-RTK Scripps CPG mobile GPS surveys (`132` Mean High Water crossings) isolated behind automated runtime guards until final validation.
@@ -32,8 +34,10 @@ python run_all_v3.py 0 5
 - `docs/` — Technical benchmark report (`V3_PLANETSCOPE_REBUILD_REPORT.md`), design spec, and 6-slide presentation storyboard.
 - `config/` — Reproducible `environment.yml`.
 
-## Companion Geoportal
-Interactive exploration & 6-slide narrative geoportal: `oceanside-cubesat-geoportal` (GitHub Pages).
+## Interactive Geoportal (GitHub Pages)
+**Live Geoportal:** https://jnrojasc.github.io/cubesat-armored-shoreline/
+
+- `geoportal/` — Dual-mode Leaflet + Chart.js web geoportal synchronized 1-to-1 with the 6-slide presentation (`Story Mode` + `Validation` + `Transect Explorer` + `Media Lab` with 26-pass El Niño timelapse video). Deployed automatically via `.github/workflows/deploy-pages.yml`.
 
 ## Citation & License
 If you use this work, please cite using [`CITATION.cff`](CITATION.cff). Licensed under the [MIT License](LICENSE).

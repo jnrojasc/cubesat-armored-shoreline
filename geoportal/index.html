@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oceanside CubeSat Shoreline Geoportal — Automated 3-m Winter Tracking</title>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="css/styles.css?v=1.0.0" />
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-brand">
+            <div class="brand-mark" aria-hidden="true"></div>
+            <div>
+                <h1>Oceanside 3-m CubeSat Shoreline Geoportal</h1>
+                <p class="topbar-sub">Automated Winter Tracking on Armored Beaches &middot; 53 USGS Transects &middot; Blind Scripps RTK-GPS (2023–24 El Ni&ntilde;o)</p>
+            </div>
+        </div>
+        <div class="topbar-actions">
+            <span class="kpi-pill kpi-teal" id="header-rmse-pill" title="Blind RMSE near MHW (<= 66 h, AD12 riprap)">5.28–6.30 m RMSE</span>
+            <button type="button" class="btn-outline" id="toggle-sidebar-btn" aria-expanded="true" aria-controls="sidebar">Hide Panel</button>
+        </div>
+    </header>
+
+    <main class="workspace" id="workspace">
+        <section class="map-stage" id="map-stage" aria-label="Interactive Coastal Map">
+            <div id="map"></div>
+
+            <!-- Single Unified Floating Control Pill (Map-First) -->
+            <div class="map-toolbar" role="toolbar" aria-label="Map Story and Layer Controls">
+                <div class="toolbar-group story-pills" role="group" aria-label="Presentation Slides 1 to 6">
+                    <span class="toolbar-label">Slide</span>
+                    <button type="button" class="pill-btn active" data-slide="1" title="Slide 1: Study Area & Stakes">1</button>
+                    <button type="button" class="pill-btn" data-slide="2" title="Slide 2: Multi-Sensor Riprap Zoom (T#27-33)">2</button>
+                    <button type="button" class="pill-btn" data-slide="3" title="Slide 3: Automated SR Pipeline (P0-P5)">3</button>
+                    <button type="button" class="pill-btn" data-slide="4" title="Slide 4: Blind Intrinsic Gates & PS Slopes">4</button>
+                    <button type="button" class="pill-btn" data-slide="5" title="Slide 5: S.T.A.R. Moment — 66h vs 72h Terrace">5</button>
+                    <button type="button" class="pill-btn" data-slide="6" title="Slide 6: Operational Synthesis & Timelapse">6</button>
+                </div>
+
+                <div class="toolbar-divider" aria-hidden="true"></div>
+
+                <div class="toolbar-group">
+                    <label for="sensor-select" class="toolbar-label">Imagery</label>
+                    <select id="sensor-select" class="toolbar-select" aria-label="Satellite Imagery Overlay">
+                        <option value="none" selected>Esri Aerial Basemap</option>
+                        <option value="ps_aligned">PlanetScope 3 m (Aligned)</option>
+                        <option value="ps_raw">PlanetScope 3 m (Raw Jitter)</option>
+                        <option value="s2_ref">Sentinel-2 10 m (Apr 2024)</option>
+                        <option value="landsat_30m">Landsat 8/9 30 m (Apr 2024)</option>
+                    </select>
+                </div>
+
+                <div class="toolbar-divider" aria-hidden="true"></div>
+
+                <label class="gate-toggle" title="Exclude sub-MLLW passes where |z_tide - Z_MHW| > 1.25 m">
+                    <input type="checkbox" id="tide-gate-toggle" checked />
+                    <span>Tide Gate (&le; 1.25 m)</span>
+                </label>
+            </div>
+
+            <!-- Compact Collapsible Legend Card (Bottom-Right, clears Bottom-Left Scale Bar) -->
+            <aside class="map-legend-card" id="map-legend-card" aria-label="Active Map Legend">
+                <div class="legend-header">
+                    <strong id="legend-title">Slide 1: Oceanside Littoral Cell</strong>
+                    <button type="button" class="legend-collapse-btn" id="legend-collapse-btn" aria-expanded="true" title="Toggle Legend">&minus;</button>
+                </div>
+                <div class="legend-body" id="legend-body">
+                    <p id="legend-desc" class="legend-desc">Wide sandy harbor fillet (north) vs. narrow granite riprap beaches (south). Click any transect to inspect its 26-pass trajectory.</p>
+                    <div class="legend-swatches" id="legend-swatches"></div>
+                </div>
+            </aside>
+        </section>
+
+        <!-- Right Drawer: Synchronized 6-Slide Story + Data Explorer + Media Lab -->
+        <aside class="sidebar" id="sidebar" aria-label="Story and Data Explorer">
+            <nav class="sidebar-tabs" role="tablist">
+                <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="tab-story">Story (1–6)</button>
+                <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="tab-metrics">Validation</button>
+                <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="tab-transect">Transects</button>
+                <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="tab-media">Media</button>
+            </nav>
+
+            <!-- TAB 1: Synchronized 6-Slide Presenter Story -->
+            <div class="tab-pane active" id="tab-story" role="tabpanel">
+                <div class="story-nav-header">
+                    <span class="slide-beat-tag" id="story-beat-tag">Slide 1 of 6 &middot; Hook</span>
+                    <div class="story-step-btns">
+                        <button type="button" class="btn-step" id="prev-slide-btn" aria-label="Previous Slide">&larr; Prev</button>
+                        <button type="button" class="btn-step btn-step-primary" id="next-slide-btn" aria-label="Next Slide">Next &rarr;</button>
+                    </div>
+                </div>
+
+                <h2 class="story-headline" id="story-headline">Automated Winter Shoreline Tracking on Armored Beaches with 3-m CubeSat Imagery</h2>
+                <p class="story-summary" id="story-summary"></p>
+
+                <div class="story-kpis" id="story-kpis"></div>
+
+                <figure class="story-figure-card" id="story-figure-card">
+                    <img id="story-figure-img" src="assets/figures/nature/fig1_study_area.png" alt="Slide scientific figure" loading="lazy" />
+                    <figcaption id="story-figure-caption"></figcaption>
+                </figure>
+
+                <div class="story-controls-box" id="story-quick-actions"></div>
+
+                <div class="story-chapter-list" id="story-chapter-list" aria-label="All 6 Slides"></div>
+            </div>
+
+            <!-- TAB 2: Blind Validation, Ablation & Strip QA -->
+            <div class="tab-pane" id="tab-metrics" role="tabpanel">
+                <h2 class="pane-title">Blind Scripps RTK-GPS Validation</h2>
+                <p class="pane-subtitle">132 Mean High Water crossings across 6 winter surveys, locked behind runtime audit guards until final scoring.</p>
+
+                <div class="kpi-grid">
+                    <div class="kpi-card kpi-card-teal">
+                        <div class="kpi-val tabular" id="kpi-rmse-ad12">5.28 m</div>
+                        <div class="kpi-lbl">Riprap AD12 RMSE (&le; 66 h)</div>
+                    </div>
+                    <div class="kpi-card kpi-card-navy">
+                        <div class="kpi-val tabular" id="kpi-rmse-ad25">6.30 m</div>
+                        <div class="kpi-lbl">Standard AD25 RMSE (&le; 66 h)</div>
+                    </div>
+                    <div class="kpi-card kpi-card-coral">
+                        <div class="kpi-val tabular" id="kpi-rmse-72h">16.56 m</div>
+                        <div class="kpi-lbl">72 h Ungated (Sub-MLLW)</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-val tabular" id="kpi-bias">-0.11 m</div>
+                        <div class="kpi-lbl">Near-MHW Mean Bias</div>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <h3>Blind MHW RMSE by Configuration (m)</h3>
+                    <div class="chart-box">
+                        <canvas id="ablation-chart"></canvas>
+                    </div>
+                </div>
+
+                <div class="intrinsic-strip">
+                    <div class="intrinsic-item">
+                        <span class="intrinsic-num tabular" id="kpi-f1">0.935</span>
+                        <span class="intrinsic-lbl">OOF MLP Macro-F1</span>
+                    </div>
+                    <div class="intrinsic-item">
+                        <span class="intrinsic-num tabular" id="kpi-slopes">37 / 53</span>
+                        <span class="intrinsic-lbl">PS-Only Slopes</span>
+                    </div>
+                    <div class="intrinsic-item">
+                        <span class="intrinsic-num tabular" id="kpi-shift">1.83 m</span>
+                        <span class="intrinsic-lbl">Median Coreg Shift</span>
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <h3>26 Usable Orbital Strips (Co-Registration &amp; Tide Gate)</h3>
+                    <div class="table-scroll">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Date (UTC)</th>
+                                    <th>Shift (m)</th>
+                                    <th>Urban r</th>
+                                    <th>Tide (m)</th>
+                                    <th>Gate</th>
+                                </tr>
+                            </thead>
+                            <tbody id="strip-qa-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: Interactive Transect Time-Series Inspector -->
+            <div class="tab-pane" id="tab-transect" role="tabpanel">
+                <h2 class="pane-title">Transect Trajectory Inspector</h2>
+                <p class="pane-subtitle">Click any transect on the map or choose below to inspect all 26 PlanetScope passes alongside blind Scripps RTK-GPS surveys.</p>
+
+                <div class="transect-selector-row">
+                    <label for="transect-select">USGS Transect</label>
+                    <select id="transect-select" class="form-select"></select>
+                </div>
+
+                <div class="transect-meta-bar" id="transect-meta-bar">
+                    <span class="meta-badge" id="tr-regime-badge">Select a transect</span>
+                    <span class="meta-badge tabular" id="tr-slope-badge">tan &beta;: --</span>
+                    <span class="meta-badge tabular" id="tr-excursion-badge">Excursion: --</span>
+                </div>
+
+                <div class="chart-card">
+                    <h3 id="transect-chart-title">MHW Cross-Shore Position (Oct 2023 – Apr 2024)</h3>
+                    <div class="chart-box chart-box-tall">
+                        <canvas id="transect-chart"></canvas>
+                    </div>
+                </div>
+
+                <div class="quick-jump-row">
+                    <button type="button" class="btn-chip" data-jump-tr="9">Inspect T#9 (Ebb-Bar Outlier)</button>
+                    <button type="button" class="btn-chip" data-jump-tr="30">Inspect T#30 (Riprap Core)</button>
+                    <button type="button" class="btn-chip" data-jump-tr="3">Inspect T#3 (Harbor Fillet)</button>
+                </div>
+            </div>
+
+            <!-- TAB 4: Media Lab (QGIS Timelapse Video + Nature Figure Gallery) -->
+            <div class="tab-pane" id="tab-media" role="tabpanel">
+                <h2 class="pane-title">El Ni&ntilde;o Media Lab &amp; Figure Plates</h2>
+                <p class="pane-subtitle">Animated 26-pass winter storm evolution and high-resolution Nature Portfolio figures synchronized with the presentation.</p>
+
+                <div class="media-video-card">
+                    <div class="media-card-header">
+                        <h3>Winter 2023–24 Storm Evolution (26 Orbital Strips)</h3>
+                        <span class="media-tag">H.264 &middot; 197 KB</span>
+                    </div>
+                    <video controls playsinline preload="metadata" class="timelapse-video" poster="assets/figures/nature/fig1_study_area.png">
+                        <source src="assets/video/oceanside_winter_timelapse.mp4" type="video/mp4" />
+                        Your browser does not support HTML5 video.
+                    </video>
+                    <p class="media-caption">Tracks alongshore MHW position and winter anomaly across all 53 transects, highlighting the Apr 2 sub-MLLW ebb-bar pass in Alert Coral.</p>
+                </div>
+
+                <h3 class="gallery-heading">Presentation Figure Plates (Click to Expand)</h3>
+                <div class="figure-gallery" id="figure-gallery"></div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- Full-Resolution Figure Lightbox Modal -->
+    <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Full-resolution figure viewer">
+        <div class="lightbox-backdrop" id="lightbox-backdrop"></div>
+        <div class="lightbox-content">
+            <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Close figure viewer">&times;</button>
+            <img id="lightbox-img" src="" alt="Expanded scientific figure" />
+            <p id="lightbox-caption"></p>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="js/app.js?v=1.0.0"></script>
+</body>
+</html>
