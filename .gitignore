@@ -46,3 +46,4 @@ geoportal_export/
 
 # Allow optimized geoportal timelapse (< 1 MB)
 !geoportal/assets/video/*.mp4
+._*
