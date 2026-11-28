@@ -1,43 +1,43 @@
 /**
- * Oceanside 3-m CubeSat Shoreline Geoportal
- * Dual-Mode Application: 6-Slide Nature Portfolio Story + Interactive Data Explorer
+ * Multi-Sensor Coastal Waterline Geoportal (Modelo v3.1)
+ * Synchronized 7-Slide Story + Multi-Sensor Map + 3D GPS Validation + Transect Explorer
  */
 
 const SLIDES = [
     {
         id: 1,
-        beat: 'Slide 1 of 6 · Hook',
-        shortTitle: 'Study Area & Winter Stakes',
-        headline: 'Automated Winter Shoreline Tracking on Armored Beaches with 3-m CubeSat Imagery',
-        summary: 'Across 3.9 km and 53 USGS transects in Oceanside, CA, a single satellite pass spans both a wide accretive sandy fillet (up to 293 m near Harbor) and narrow granite riprap beaches (< 1 m dry sand at high tide).',
+        beat: 'Slide 1 of 7 · Hook',
+        shortTitle: 'Mapping Coastlines From Space',
+        headline: 'Mapping Coastlines Automatically From Space — Without Slope Guesswork',
+        summary: 'Coastal towns need weekly shoreline maps, yet survey crews can only walk the beach once a month. Our general Google Earth Engine + Python workflow combines PlanetScope (3 m), Sentinel-2 (10 m), and Landsat (15–30 m), tested blind along 3.9 km of Oceanside, CA where wide northern sand meets narrow southern rock walls.',
         kpis: [
-            { val: '53', lbl: 'USGS Transects (3.9 km)', alert: false },
-            { val: '3.0 m', lbl: 'SuperDove SR Pixels', alert: false },
-            { val: '132', lbl: 'Blind RTK MHW Crossings', alert: false }
+            { val: '3 Fleets', lbl: '3 m · 10 m · 15–30 m', alert: false },
+            { val: '53', lbl: 'Beach Profiles (3.9 km)', alert: false },
+            { val: '6 Walks', lbl: 'Blind 3D Scripps GPS', alert: false }
         ],
         figure: 'assets/figures/nature/fig1_study_area.png',
-        caption: 'Fig. 1 | Oceanside Littoral Cell (2.20 km², EPSG:26911), 53 USGS transects, and 6 blind Scripps RTK-GPS winter surveys.',
+        caption: 'Fig. 1 | Oceanside testbed (2.20 km², 53 USGS profiles): wide sandy beach in the north (T#1–26) and narrow rock-backed sand in the south (T#27–53).',
         view: { center: [33.1885, -117.3810], zoom: 14 },
         sensor: 'none',
         mode: 'overview',
         actions: [
-            { label: 'Focus Harbor Fillet (T#1–12)', fn: app => app.flyTo([33.2035, -117.3935], 15) },
-            { label: 'Focus Riprap South (T#27–53)', fn: app => app.flyTo([33.1805, -117.3745], 15) }
+            { label: 'Zoom Wide North Sand (T#1–26)', fn: app => app.flyTo([33.2005, -117.3905], 15) },
+            { label: 'Zoom Narrow South Rock Wall (T#27–53)', fn: app => app.flyTo([33.1805, -117.3745], 15) }
         ]
     },
     {
         id: 2,
-        beat: 'Slide 2 of 6 · AND / BUT',
-        shortTitle: 'Multi-Sensor Riprap Resolution',
-        headline: 'Public 10–30 m pixels blur narrow armored beaches, whereas 3-m CubeSats resolve the foreshore.',
-        summary: 'South of Oceanside Pier (T#27–T#33), dry beach narrows to 0.2–22 m against granite riprap. A single 30 m Landsat or 10 m Sentinel-2 pixel mixes rock, sand, and surf, whereas 3 m SuperDove resolves 3–8 foreshore cells and enables a 12 m riprap window.',
+        beat: 'Slide 2 of 7 · AND / BUT',
+        shortTitle: 'Car-Lane vs. Basketball-Court Pixels',
+        headline: 'Free 10–30 m satellites blur narrow rock-backed beaches; 3-m CubeSats see the sand.',
+        summary: 'South of Oceanside Pier (T#27–33), dry sand is narrower than a tennis court against dark boulders. One 30 m Landsat pixel (a basketball court) or 10 m Sentinel-2 pixel blurs rock, sand, and surf together. PlanetScope fits 3 to 8 car-lane-sized (3 m) pixels across the sand—once we fix camera wobble and missing infrared bands.',
         kpis: [
-            { val: '0.2–25 m', lbl: 'Armored Dry-Beach Width', alert: true },
-            { val: '3–8 px', lbl: 'SuperDove Foreshore Cells', alert: false },
-            { val: 'No SWIR', lbl: 'CubeSat Radiometric Hurdle', alert: true }
+            { val: '3.0 m', lbl: 'PlanetScope (Car Lane)', alert: false },
+            { val: '10 m', lbl: 'Sentinel-2 (Every 5 Days)', alert: false },
+            { val: '15–30 m', lbl: 'Landsat (Basketball Court)', alert: true }
         ],
         figure: 'assets/figures/nature/fig2_multisensor_riprap.png',
-        caption: 'Fig. 2 | Native unsmoothed pixels over T#27–T#33 (Apr 2024): Landsat 9 (30 m), Sentinel-2 (10 m), and PlanetScope (3 m).',
+        caption: 'Fig. 2 | Same narrow rock-backed beach (T#27–33, Apr 2024) seen at 30 m Landsat, 10 m Sentinel-2, and 3 m PlanetScope pixel sizes.',
         view: { center: [33.1861, -117.3789], zoom: 17 },
         sensor: 'ps_aligned',
         mode: 'riprap',
@@ -49,88 +49,117 @@ const SLIDES = [
     },
     {
         id: 3,
-        beat: 'Slide 3 of 6 · THEREFORE',
-        shortTitle: 'Five Automated SR Adaptations',
-        headline: 'Five automated SR adaptations replace manual curation and multi-year archives in one winter.',
-        summary: '56 GEE SuperDove frames collapse into 46 strips (26 clear), urban-locked to Sentinel-2 B4 (0.05 px NCC), segmented by a temporally purged OOF SR MLP, extracted via NEG_NDWI, and corrected with single-winter PlanetScope-only slopes.',
+        beat: 'Slide 3 of 7 · THEREFORE',
+        shortTitle: '5-Step Slope-Free Workflow',
+        headline: 'Our workflow traces the water’s edge directly and skips beach-slope guesswork.',
+        summary: 'Old methods shifted every waterline up to high tide using a straight-line beach slope—mixing image work with underwater sandbar physics. In GIST 250, we clip tiny 2.2 km² strips in the cloud, lock CubeSats onto city streets, separate roofs/rocks from sand, filter near mid-tide, and check lines at the real water height—leaving sandbar math for Capstone.',
         kpis: [
-            { val: '26 / 46', lbl: 'Clear Orbital Strips', alert: false },
-            { val: '0.05 px', lbl: 'Urban NCC Lock to S2', alert: false },
-            { val: '0 clicks', lbl: 'Manual GUI Edits', alert: false }
+            { val: '0 GB', lbl: 'Full-Scene Downloads', alert: false },
+            { val: '15 cm', lbl: 'Street Lock (0.05 px)', alert: false },
+            { val: '0 Slopes', lbl: 'Needed in GIST 250', alert: false }
         ],
-        figure: 'assets/figures/nature/fig3_pipeline_workflow.png',
-        caption: 'Fig. 3 | Standalone automated pipeline architecture (Steps P0–P5) with runtime AST + audit-hook RTK lock.',
-        view: { center: [33.1890, -117.3810], zoom: 14 },
+        figure: 'assets/figures/nature/fig4_multisensor_v3_1_architecture_nature.png',
+        caption: 'Fig. 3 | Five-step cloud + Python waterline workflow (GIST 250 scope) and clean handoff to Capstone sandbar physics.',
+        view: { center: [33.1890, -117.3810], zoom: 15 },
         sensor: 'ps_aligned',
         mode: 'pipeline',
         actions: [
-            { label: 'Compare Raw Jitter', fn: app => app.setSensor('ps_raw') },
-            { label: 'Compare Aligned 3 m', fn: app => app.setSensor('ps_aligned') }
+            { label: 'Show Raw Camera Wobble', fn: app => app.setSensor('ps_raw') },
+            { label: 'Show Street-Locked 3 m', fn: app => app.setSensor('ps_aligned') }
         ]
     },
     {
         id: 4,
-        beat: 'Slide 4 of 6 · Proof',
-        shortTitle: 'Blind Intrinsic Verification Gates',
-        headline: 'Every pipeline stage passes blind intrinsic verification gates before touching RTK-GPS surveys.',
-        summary: 'Without reading a single GPS point: 26/26 strips improved urban correlation (r: 0.928 → 0.941), OOF MLP achieved 0.935 Macro-F1 (96.0% urban purity), and 10-day high-pass filtering inverted slopes on 37/53 transects.',
+        beat: 'Slide 4 of 7 · Quality Funnel',
+        shortTitle: '122 Scenes to 27 Mid-Tide Days',
+        headline: 'Two automatic filters narrow 122 satellite scenes to 27 clean mid-tide days.',
+        summary: 'Across 7 months (Oct 2023 – Apr 2024), our pipeline screened 122 cloud scenes (56 PlanetScope, 40 Sentinel-2, 26 Landsat). Removing cloudy passes left 49 clear days (~7/month). Keeping passes within ±0.50 m of Mean Sea Level gave 27 clean mid-tide days (~1/week: 10 PS + 16 S2 + 5 LS)—all while GPS files stayed locked in code.',
         kpis: [
-            { val: '0.935', lbl: 'OOF Seed Macro-F1', alert: false },
-            { val: '69.8%', lbl: 'Slopes Inverted (37/53)', alert: false },
-            { val: '−60%', lbl: 'RMSE Drop (NEG_NDWI)', alert: false }
+            { val: '122 → 49', lbl: 'Cloud to Clear Days', alert: false },
+            { val: '27 Days', lbl: 'Mid-Tide (~1 / Week)', alert: false },
+            { val: '96.0%', lbl: 'City Roof & Rock Purity', alert: false }
         ],
-        figure: 'assets/figures/nature/fig4_mlp_slopes.png',
-        caption: 'Extended Data Fig. 1 | OOF 4-class SR segmentation, PS-only intertidal slopes (tan β), and inland urban holdout.',
+        figure: 'assets/figures/nature/fig4b_multisensor_image_funnel_nature.png',
+        caption: 'Fig. 4 | Multi-sensor image funnel (122 cloud scenes → 49 clear days → 27 mid-tide days) and blind quality checks.',
         view: { center: [33.1885, -117.3810], zoom: 14 },
         sensor: 'none',
-        mode: 'slopes',
+        mode: 'funnel',
         actions: [
-            { label: 'Open Validation Table', fn: app => app.switchTab('tab-metrics') }
+            { label: 'Open Full Funnel Table', fn: app => app.switchTab('tab-metrics') }
         ]
     },
     {
         id: 5,
-        beat: 'Slide 5 of 6 · S.T.A.R. Moment',
-        shortTitle: '66-h Accuracy vs. 72-h Terrace',
-        headline: '5.28–6.30 m blind RMSE near MHW; a single sub-MLLW terrace pass drives 72-h outliers.',
-        summary: 'Near MHW (≤ 66 h), blind RMSE reaches 5.28 m (AD12 riprap) and 6.30 m (AD25, −0.11 m bias). Expanding to 72 h admits Pass 7217373 (−0.101 m sub-MLLW tide), exposing the flat San Luis Rey ebb bar (+75 m seaward at T#9). One tide-stage gate (|z_tide − Z_MHW| ≤ 1.25 m) eliminates it deterministically.',
+        beat: 'Slide 5 of 7 · S.T.A.R. Proof',
+        shortTitle: 'Real Water-Height Check (3.9 m)',
+        headline: 'Checking at the photo’s real water height proves 4-to-6-meter accuracy on 3-m imagery.',
+        summary: 'On April 2 (very low tide, −0.10 m), the old straight-line high-tide slope formula overshot a flat underwater sandbar and missed by 36.4 m (+27.5 m of fake math error!). Checked at the real height of the water that morning on 3D Scripps GPS, our 3 m waterline was within 8.95 m—and reaches 3.92 m near mid-tide (~1 car length; 6.07 m overall).',
         kpis: [
-            { val: '5.28 m', lbl: '≤ 66 h Riprap RMSE', alert: false },
-            { val: '16.56 m', lbl: '72 h Sub-MLLW Outlier', alert: true },
-            { val: '≤ 1.25 m', lbl: 'Deterministic Tide Gate', alert: false }
+            { val: '3.92 m', lbl: 'PlanetScope Mid-Tide', alert: false },
+            { val: '6.07 m', lbl: 'PS All-Tide (vs 10.9 m S2)', alert: false },
+            { val: '+27.5 m', lbl: 'Old Low-Tide Math Error', alert: true }
         ],
-        figure: 'assets/figures/nature/fig5_terrace_anatomy.png',
-        caption: 'Fig. 5 | Pass 7227666 (near-MHW, 5.01 m) vs. Pass 7217373 (sub-MLLW −0.101 m, +75 m ebb-bar error at T#9).',
+        figure: 'assets/figures/nature/fig5_multisensor_direct_vs_mhw_and_msl_nature.png',
+        caption: 'Fig. 5 | April 2 low-tide sandbar check (8.95 m direct vs. 36.42 m old slope projection) and multi-sensor accuracy across all 3 fleets.',
         view: { center: [33.1965, -117.3860], zoom: 15 },
         sensor: 'none',
         mode: 'terrace',
         actions: [
-            { label: 'Disable Tide Gate (Show T#9 Outlier)', fn: app => app.setTideGate(false) },
-            { label: 'Enable Tide Gate (5.28–6.30 m)', fn: app => app.setTideGate(true) },
-            { label: 'Inspect T#9 Profile', fn: app => app.selectTransectByNum(9, true) }
+            { label: 'Inspect T#9 Sandbar Profile', fn: app => app.selectTransectByNum(9, true) },
+            { label: 'Compare All-Tide vs Mid-Tide', fn: app => app.setTideGate(!app.tideGateOn) }
         ]
     },
     {
         id: 6,
-        beat: 'Slide 6 of 6 · Impact',
-        shortTitle: 'Operational Synthesis & Timelapse',
-        headline: 'Automated 3-m SR tracking unlocks storm-scale monitoring across narrow armored coastlines.',
-        summary: 'Combining 3 m SuperDove SR, urban NCC co-registration, purged OOF classification, NEG_NDWI, single-winter PS slopes, and an objective 1.25 m tide-stage gate delivers reproducible, meter-scale coastal monitoring without manual GUI culling.',
+        beat: 'Slide 6 of 7 · El Niño Timeline',
+        shortTitle: '3 Satellites Track El Niño (~1/Wk)',
+        headline: 'Combining all three satellites tracks El Niño beach loss almost weekly — with zero slope math.',
+        summary: 'Keeping only mid-tide passes (±0.50 m of Mean Sea Level) cuts tide noise by 45% and blends 10 PlanetScope, 16 Sentinel-2, and 5 Landsat dates into 27 shorelines (~1/week). On North Oceanside (T#15), PlanetScope (Jan 1) and Sentinel-2 (Jan 8) caught 30 m of storm sand loss weeks before the Jan 25 GPS walk, and matched Mar 8 GPS within 0.1 m!',
         kpis: [
-            { val: '3.93 m', lbl: 'Median Absolute Error', alert: false },
-            { val: '−0.11 m', lbl: 'Near-MHW Mean Bias', alert: false },
-            { val: '100%', lbl: 'Reproducible Python/GPKG', alert: false }
+            { val: '−30 m', lbl: 'Storm Beach Loss Caught', alert: true },
+            { val: '−45%', lbl: 'Tide Noise Removed', alert: false },
+            { val: '0.1 m', lbl: 'Mar 8 Sat vs GPS Match', alert: false }
         ],
-        figure: 'assets/figures/nature/fig1_study_area.png',
-        caption: 'Explore the 26-pass El Niño winter timelapse video and full-resolution figure plates in the Media tab.',
+        figure: 'assets/figures/nature/fig6_multisensor_complementarity_elnino_timeline.png',
+        caption: 'Fig. 6 | North Oceanside (T#15): 3-satellite mid-tide beach width vs. monthly 3D GPS walks, 3.2 m El Niño waves, and 27-date pass schedule.',
+        view: { center: [33.1945, -117.3845], zoom: 15 },
+        sensor: 'none',
+        mode: 'elnino',
+        actions: [
+            { label: 'Open T#15 Interactive Chart', fn: app => app.selectTransectByNum(15, true) },
+            { label: 'Expand Full Timeline Figure', fn: app => app.openLightbox(SLIDES[5].figure, SLIDES[5].caption) }
+        ]
+    },
+    {
+        id: 7,
+        beat: 'Slide 7 of 7 · Synthesis & Next Step',
+        shortTitle: 'Course Takeaways & Capstone Bridge',
+        headline: 'Course workflows turned cloud satellite archives and Python scripts into a tested coastal tool.',
+        summary: 'Cloud clipping in Google Earth Engine, design-first specs, and 16 automated pytest checks keep our DuckDB database, charts, slides, and web map 100% in sync. GIST 250 solved putting the waterline in the right place; next, our Capstone tackles curved sandbar physics to turn skipped extreme-tide passes into sand-volume budgets.',
+        kpis: [
+            { val: '16 / 16', lbl: 'Automated Code Checks', alert: false },
+            { val: '0 Clicks', lbl: 'Manual Scene Culling', alert: false },
+            { val: 'Capstone', lbl: 'Next: Sandbar Physics', alert: false }
+        ],
+        figure: 'assets/figures/nature/fig4_multisensor_v3_1_architecture_nature.png',
+        caption: 'Synthesis | Proven GIST 250 multi-sensor waterline engine ready for Capstone curved-profile assimilation ("el mundo de la arena").',
         view: { center: [33.1885, -117.3810], zoom: 14 },
         sensor: 'none',
         mode: 'overview',
         actions: [
-            { label: 'Watch Winter Timelapse Video', fn: app => app.switchTab('tab-media') },
-            { label: 'Explore Transects', fn: app => app.switchTab('tab-transect') }
+            { label: 'Explore 53 Beach Profiles', fn: app => app.switchTab('tab-transect') },
+            { label: 'Open Figure Gallery & Video', fn: app => app.switchTab('tab-media') }
         ]
     }
+];
+
+const GALLERY_FIGURES = [
+    { title: 'Slide 1 · Study Area & 3D GPS Walks', src: 'assets/figures/nature/fig1_study_area.png', caption: SLIDES[0].caption },
+    { title: 'Slide 2 · 30 m vs 10 m vs 3 m Pixels', src: 'assets/figures/nature/fig2_multisensor_riprap.png', caption: SLIDES[1].caption },
+    { title: 'Slide 3 · 5-Step Slope-Free Workflow', src: 'assets/figures/nature/fig4_multisensor_v3_1_architecture_nature.png', caption: SLIDES[2].caption },
+    { title: 'Slide 4 · 122 → 49 → 27 Image Funnel', src: 'assets/figures/nature/fig4b_multisensor_image_funnel_nature.png', caption: SLIDES[3].caption },
+    { title: 'Slide 5 · Real Water-Height Check', src: 'assets/figures/nature/fig5_multisensor_direct_vs_mhw_and_msl_nature.png', caption: SLIDES[4].caption },
+    { title: 'Slide 6 · 3-Satellite El Niño Timeline', src: 'assets/figures/nature/fig6_multisensor_complementarity_elnino_timeline.png', caption: SLIDES[5].caption }
 ];
 
 class OceansideGeoportal {
@@ -176,7 +205,10 @@ class OceansideGeoportal {
         esriAerial.addTo(this.map);
 
         this.layers.transects = L.layerGroup().addTo(this.map);
-        this.layers.shorelines = L.layerGroup().addTo(this.map);
+        this.layers.ls = L.layerGroup().addTo(this.map);
+        this.layers.s2 = L.layerGroup().addTo(this.map);
+        this.layers.ps = L.layerGroup().addTo(this.map);
+        this.layers.outlier = L.layerGroup().addTo(this.map);
         this.layers.rtk = L.layerGroup().addTo(this.map);
         this.layers.highlight = L.layerGroup().addTo(this.map);
 
@@ -190,9 +222,11 @@ class OceansideGeoportal {
         L.control.layers(
             { 'Esri World Imagery': esriAerial, 'CARTO Light': cartoLight },
             {
-                'USGS Transects (53)': this.layers.transects,
-                'PlanetScope 3 m MHW Shorelines': this.layers.shorelines,
-                'Blind Scripps RTK-GPS Surveys (6)': this.layers.rtk
+                'Beach Profiles (53 USGS)': this.layers.transects,
+                'PlanetScope 3 m Waterlines': this.layers.ps,
+                'Sentinel-2 10 m Waterlines': this.layers.s2,
+                'Landsat 8/9 15 m Waterlines': this.layers.ls,
+                'Blind 3D Scripps GPS Walks (6)': this.layers.rtk
             },
             { position: 'topleft' }
         ).addTo(this.map);
@@ -202,7 +236,6 @@ class OceansideGeoportal {
     }
 
     bindUI() {
-        // Sidebar collapse toggle (Desktop & Mobile)
         const toggleBtn = document.getElementById('toggle-sidebar-btn');
         const workspace = document.getElementById('workspace');
         toggleBtn.addEventListener('click', () => {
@@ -212,7 +245,6 @@ class OceansideGeoportal {
             setTimeout(() => this.map.invalidateSize(), 220);
         });
 
-        // Legend collapse
         const legBtn = document.getElementById('legend-collapse-btn');
         const legBody = document.getElementById('legend-body');
         legBtn.addEventListener('click', () => {
@@ -222,12 +254,10 @@ class OceansideGeoportal {
             legBtn.setAttribute('aria-expanded', String(isHidden));
         });
 
-        // Tabs
         document.querySelectorAll('.tab-btn').forEach(btn => {
             btn.addEventListener('click', () => this.switchTab(btn.dataset.tab));
         });
 
-        // Slide pills + Prev/Next
         document.querySelectorAll('.pill-btn[data-slide]').forEach(btn => {
             btn.addEventListener('click', () => this.activateSlide(Number(btn.dataset.slide), true));
         });
@@ -240,7 +270,6 @@ class OceansideGeoportal {
             this.activateSlide(next, true);
         });
 
-        // Keyboard arrow navigation when not typing in select/input
         document.addEventListener('keydown', e => {
             if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
             if (e.key === 'Escape') this.closeLightbox();
@@ -248,17 +277,14 @@ class OceansideGeoportal {
             if (e.key === 'ArrowLeft') document.getElementById('prev-slide-btn').click();
         });
 
-        // Sensor dropdown
         document.getElementById('sensor-select').addEventListener('change', e => {
             this.setSensor(e.target.value);
         });
 
-        // Tide Gate toggle
         document.getElementById('tide-gate-toggle').addEventListener('change', e => {
             this.setTideGate(e.target.checked);
         });
 
-        // Transect dropdown & quick jumps
         document.getElementById('transect-select').addEventListener('change', e => {
             this.selectTransect(e.target.value, false);
         });
@@ -266,7 +292,6 @@ class OceansideGeoportal {
             btn.addEventListener('click', () => this.selectTransectByNum(Number(btn.dataset.jumpTr), true));
         });
 
-        // Lightbox
         document.getElementById('story-figure-card').addEventListener('click', () => {
             const s = SLIDES[this.currentSlide - 1];
             this.openLightbox(s.figure, s.caption);
@@ -277,7 +302,7 @@ class OceansideGeoportal {
 
     async loadData() {
         const fetchJson = async path => {
-            const res = await fetch(`${path}?v=1.0.0`, { cache: 'no-store' });
+            const res = await fetch(`${path}?v=3.1.0`, { cache: 'no-store' });
             return res.ok ? res.json() : null;
         };
         const [transects, shorelines, rtk, metrics] = await Promise.all([
@@ -321,7 +346,7 @@ class OceansideGeoportal {
         if (cb) cb.checked = enabled;
         const pill = document.getElementById('header-rmse-pill');
         if (pill) {
-            pill.textContent = enabled ? '5.28–6.30 m RMSE (Gated)' : '16.56 m RMSE (Ungated 72 h)';
+            pill.textContent = enabled ? '3.92 m Mid-Tide RMSE (~1 car)' : '6.07 m All-Tide Direct RMSE (49 days)';
             pill.className = `kpi-pill ${enabled ? 'kpi-teal' : 'kpi-coral'}`;
         }
         this.renderMapLayers(SLIDES[this.currentSlide - 1].mode);
@@ -332,7 +357,6 @@ class OceansideGeoportal {
         this.currentSlide = slideNum;
         const s = SLIDES[slideNum - 1];
 
-        // Update toolbar pills & chapter list
         document.querySelectorAll('.pill-btn[data-slide]').forEach(b => {
             b.classList.toggle('active', Number(b.dataset.slide) === slideNum);
         });
@@ -340,7 +364,6 @@ class OceansideGeoportal {
             b.classList.toggle('active', Number(b.dataset.slide) === slideNum);
         });
 
-        // Update Story card
         document.getElementById('story-beat-tag').textContent = s.beat;
         document.getElementById('story-headline').textContent = s.headline;
         document.getElementById('story-summary').textContent = s.summary;
@@ -366,7 +389,6 @@ class OceansideGeoportal {
             actEl.appendChild(btn);
         });
 
-        // Slide 5 highlights the ungated vs gated contrast
         if (slideNum === 5) {
             this.setTideGate(false);
         } else if (!this.tideGateOn) {
@@ -393,44 +415,62 @@ class OceansideGeoportal {
         });
     }
 
-    slopeColor(tanBeta) {
-        if (tanBeta >= 0.12) return '#C2410C';
-        if (tanBeta >= 0.08) return '#D97706';
-        if (tanBeta >= 0.05) return '#0E7490';
-        return '#38BDF8';
+    addCasedGeoJSON(fc, topStyleFn, popupFn, targetGroup) {
+        if (!fc || !fc.features.length) return;
+        L.geoJSON(fc, {
+            style: f => {
+                const s = typeof topStyleFn === 'function' ? topStyleFn(f) : topStyleFn;
+                return { color: '#0B1F3A', weight: (s.weight || 2) + 2.0, opacity: Math.min(0.85, (s.opacity || 0.7) + 0.15) };
+            },
+            interactive: false
+        }).addTo(targetGroup);
+
+        L.geoJSON(fc, {
+            style: topStyleFn,
+            onEachFeature: popupFn
+        }).addTo(targetGroup);
     }
 
     renderMapLayers(mode) {
         this.layers.transects.clearLayers();
-        this.layers.shorelines.clearLayers();
+        this.layers.ps.clearLayers();
+        this.layers.s2.clearLayers();
+        this.layers.ls.clearLayers();
+        this.layers.outlier.clearLayers();
         this.layers.rtk.clearLayers();
 
-        // 1. Transects (53 USGS)
+        // 1. 53 USGS Beach Profiles
         if (this.data.transects) {
             L.geoJSON(this.data.transects, {
                 style: f => {
                     const p = f.properties;
-                    if (mode === 'slopes') {
-                        return { color: this.slopeColor(p.tan_beta), weight: 3, opacity: 0.9 };
-                    }
                     if (mode === 'riprap' && p.transect_num >= 27 && p.transect_num <= 33) {
-                        return { color: '#D9B99B', weight: 2.5, opacity: 0.95 };
+                        return { color: '#FDE68A', weight: 2.6, opacity: 0.95 };
                     }
-                    if (mode === 'terrace' && (p.transect_num === 9 || p.transect_num === 33)) {
-                        return { color: '#C2410C', weight: 3.5, opacity: 1 };
+                    if (mode === 'terrace' && p.transect_num === 9) {
+                        return { color: '#D55E00', weight: 3.6, opacity: 1 };
                     }
-                    return { color: '#D9B99B', weight: 1.4, opacity: 0.65, dashArray: '3 4' };
+                    if (mode === 'elnino' && p.transect_num === 15) {
+                        return { color: '#38BDF8', weight: 3.8, opacity: 1 };
+                    }
+                    return {
+                        color: p.reach_zone === 'NORTH_SANDY' ? '#D9B99B' : '#F59E0B',
+                        weight: 1.5,
+                        opacity: 0.65,
+                        dashArray: '3 4'
+                    };
                 },
                 onEachFeature: (f, layer) => {
                     const p = f.properties;
-                    const errApr2 = p.err_sub_mllw_apr02_m !== null ? `${p.err_sub_mllw_apr02_m > 0 ? '+' : ''}${p.err_sub_mllw_apr02_m} m` : 'N/A';
+                    const errDir = p.err_direct_apr02_m !== null ? `${p.err_direct_apr02_m > 0 ? '+' : ''}${p.err_direct_apr02_m} m` : 'N/A';
+                    const errMhw = p.err_mhw_apr02_m !== null ? `${p.err_mhw_apr02_m > 0 ? '+' : ''}${p.err_mhw_apr02_m} m` : 'N/A';
                     layer.bindPopup(`
                         <div style="font-family:sans-serif;font-size:12px;line-height:1.45;">
-                            <strong>Transect #${p.transect_num}</strong> (${p.transect_id})<br/>
-                            <span>Regime:</span> <strong>${p.coastal_regime}</strong><br/>
-                            <span>Beach Slope (tan &beta;):</span> <strong>${p.tan_beta}</strong> (${p.slope_method})<br/>
-                            <span>Winter Excursion:</span> <strong>${p.winter_excursion_m ?? '--'} m</strong><br/>
-                            <span>Apr 2 Sub-MLLW Error:</span> <strong>${errApr2}</strong>
+                            <strong>Profile T#${p.transect_num}</strong> (${p.transect_id})<br/>
+                            <span>Beach Type:</span> <strong>${p.coastal_regime}</strong><br/>
+                            <span>Mid-Tide Observations:</span> <strong>${p.n_msl_obs} dates</strong><br/>
+                            <span>El Ni&ntilde;o Mid-Tide Range:</span> <strong>${p.elnino_excursion_m ?? '--'} m</strong><br/>
+                            <span>Apr 2 Direct Water-Height Error:</span> <strong>${errDir}</strong> (Old Slope: ${errMhw})
                         </div>
                     `);
                     layer.on('click', () => this.selectTransect(p.transect_id, true));
@@ -438,58 +478,79 @@ class OceansideGeoportal {
             }).addTo(this.layers.transects);
         }
 
-        // 2. PlanetScope 3 m MHW Shorelines
+        // 2. Multi-Sensor Waterlines (Okabe-Ito CUD-Safe Palette)
         if (this.data.shorelines) {
-            const cfgTarget = mode === 'riprap' ? 'AD12_NEG_NDWI' : 'AD25_NEG_NDWI';
-            const feats = this.data.shorelines.features.filter(f => {
-                if (f.properties.config !== cfgTarget) return false;
-                if (this.tideGateOn && !f.properties.passes_tide_gate) return false;
+            const psCfg = mode === 'riprap' ? 'PS_3M_AD12' : 'PS_3M_AD25';
+            const filterFeats = cfg => this.data.shorelines.features.filter(f => {
+                if (f.properties.config !== cfg) return false;
                 if (mode === 'terrace') {
-                    return ['2024-04-07', '2024-04-02', '2024-02-10'].includes(f.properties.utc_date);
+                    return f.properties.utc_date === '2024-04-02';
                 }
+                if (this.tideGateOn && !f.properties.passes_msl_filter) return false;
                 return true;
             });
 
-            L.geoJSON({ type: 'FeatureCollection', features: feats }, {
-                style: f => {
-                    const p = f.properties;
-                    if (!p.passes_tide_gate) {
-                        return { color: '#C2410C', weight: 3.2, opacity: 0.95, dashArray: '6 4' };
-                    }
-                    const isApr7 = p.utc_date === '2024-04-07';
-                    return {
-                        color: isApr7 ? '#38BDF8' : '#0E7490',
-                        weight: mode === 'terrace' || isApr7 ? 2.8 : 1.5,
-                        opacity: mode === 'terrace' || isApr7 ? 0.95 : 0.45
-                    };
-                },
-                onEachFeature: (f, layer) => {
-                    const p = f.properties;
-                    layer.bindPopup(`
-                        <div style="font-family:sans-serif;font-size:12px;line-height:1.45;">
-                            <strong>PlanetScope 3 m MHW</strong> (${p.utc_date})<br/>
-                            <span>Tide Elevation:</span> <strong>${p.z_tide_navd88_m} m NAVD88</strong><br/>
-                            <span>Offset from MHW:</span> <strong>${p.tide_offset_m} m</strong><br/>
-                            <span>Tide-Stage Gate:</span> <strong style="color:${p.passes_tide_gate ? '#0E7490' : '#C2410C'}">${p.passes_tide_gate ? 'PASS (≤ 1.25 m)' : 'FLAGGED SUB-MLLW'}</strong><br/>
-                            <span>Wave Height (Hs):</span> <strong>${p.hs_m ?? '--'} m</strong>
-                        </div>
-                    `);
-                }
-            }).addTo(this.layers.shorelines);
+            const bindSlPopup = (f, layer) => {
+                const p = f.properties;
+                layer.bindPopup(`
+                    <div style="font-family:sans-serif;font-size:12px;line-height:1.45;">
+                        <strong>${p.sensor}</strong> (${p.utc_date})<br/>
+                        <span>Water Height (Tide):</span> <strong>${p.z_tide_navd88_m} m NAVD88</strong><br/>
+                        <span>Distance from Mid-Tide (MSL):</span> <strong>${p.msl_offset_m} m</strong><br/>
+                        <span>Mid-Tide Filter (&plusmn;0.50 m):</span> <strong style="color:${p.passes_msl_filter ? '#0072B2' : '#D55E00'}">${p.passes_msl_filter ? 'KEPT (Mid-Tide)' : 'EXTREME TIDE (Skipped in Routine)'}</strong>
+                    </div>
+                `);
+            };
+
+            const lsFeats = filterFeats('LS_15M');
+            const s2Feats = filterFeats('S2_10M');
+            const psFeats = filterFeats(psCfg);
+
+            if (mode === 'terrace') {
+                // Slide 5: Contrast Direct Raw Waterline (8.95 m) vs Old MHW Slope Outlier (36.42 m)
+                const outFeats = this.data.shorelines.features.filter(f => f.properties.config === 'PS_3M_APR02_MHW_OUTLIER');
+                L.geoJSON({ type: 'FeatureCollection', features: outFeats }, {
+                    style: { color: '#D55E00', weight: 3.2, opacity: 0.95, dashArray: '6 4' },
+                    onEachFeature: bindSlPopup
+                }).addTo(this.layers.outlier);
+                this.addCasedGeoJSON(
+                    { type: 'FeatureCollection', features: psFeats },
+                    { color: '#38BDF8', weight: 3.0, opacity: 0.98 },
+                    bindSlPopup,
+                    this.layers.ps
+                );
+            } else {
+                L.geoJSON({ type: 'FeatureCollection', features: lsFeats }, {
+                    style: { color: '#E69F00', weight: mode === 'elnino' ? 2.1 : 1.5, opacity: mode === 'elnino' ? 0.75 : 0.45 },
+                    onEachFeature: bindSlPopup
+                }).addTo(this.layers.ls);
+
+                L.geoJSON({ type: 'FeatureCollection', features: s2Feats }, {
+                    style: { color: '#009E73', weight: mode === 'elnino' ? 2.1 : 1.5, opacity: mode === 'elnino' ? 0.75 : 0.45 },
+                    onEachFeature: bindSlPopup
+                }).addTo(this.layers.s2);
+
+                L.geoJSON({ type: 'FeatureCollection', features: psFeats }, {
+                    style: { color: '#0072B2', weight: mode === 'riprap' || mode === 'elnino' ? 2.4 : 1.7, opacity: mode === 'riprap' || mode === 'elnino' ? 0.85 : 0.55 },
+                    onEachFeature: bindSlPopup
+                }).addTo(this.layers.ps);
+            }
         }
 
-        // 3. Blind Scripps RTK-GPS Surveys
+        // 3. Blind 3D Scripps RTK-GPS Walks (Cased White for Maximum Contrast Over Surf & Sand)
         if (this.data.rtk) {
             const feats = mode === 'terrace'
-                ? this.data.rtk.features.filter(f => f.properties.survey_date === '2024-04-05')
-                : this.data.rtk.features;
-            L.geoJSON({ type: 'FeatureCollection', features: feats }, {
-                style: { color: '#FFFFFF', weight: 2.6, opacity: 0.95 },
-                onEachFeature: (f, layer) => {
+                ? this.data.rtk.features.filter(f => f.properties.datum_label.includes('Low-Tide'))
+                : this.data.rtk.features.filter(f => f.properties.datum_label.includes('MSL'));
+            this.addCasedGeoJSON(
+                { type: 'FeatureCollection', features: feats },
+                { color: '#FFFFFF', weight: 2.5, opacity: 0.96 },
+                (f, layer) => {
                     const p = f.properties;
-                    layer.bindPopup(`<strong>${p.source}</strong><br/>Survey Date: ${p.survey_date}<br/>MHW Crossings: ${p.n_crossings}`);
-                }
-            }).addTo(this.layers.rtk);
+                    layer.bindPopup(`<strong>${p.source}</strong><br/>Walk Date: ${p.survey_date}<br/>Water Height Checked: ${p.datum_label}<br/>Profiles Covered: ${p.n_crossings}`);
+                },
+                this.layers.rtk
+            );
         }
 
         this.updateLegend(mode);
@@ -500,34 +561,25 @@ class OceansideGeoportal {
         const desc = document.getElementById('legend-desc');
         const sw = document.getElementById('legend-swatches');
 
-        if (mode === 'slopes') {
-            title.textContent = 'Slide 4: Single-Winter PS-Only Slopes (tan β)';
-            desc.textContent = 'Inverted directly from 26 PlanetScope passes via 10-day high-pass filtering without GPS calibration.';
+        if (mode === 'terrace') {
+            title.textContent = 'Slide 5: Apr 2 Low-Tide Sandbar Check (−0.10 m Tide)';
+            desc.textContent = 'Blue line = our raw 3 m waterline sitting right on the low-tide water edge (8.95 m vs 3D GPS). Dashed orange = old high-tide slope projection overshooting the flat sandbar (36.4 m error)!';
             sw.innerHTML = `
-                <span class="swatch-item"><i class="swatch-line" style="background:#38BDF8"></i> Gentle (&lt; 0.05)</span>
-                <span class="swatch-item"><i class="swatch-line" style="background:#0E7490"></i> Moderate (0.05–0.08)</span>
-                <span class="swatch-item"><i class="swatch-line" style="background:#D97706"></i> Steep (0.08–0.12)</span>
-                <span class="swatch-item"><i class="swatch-line" style="background:#C2410C"></i> Riprap Scarp (&ge; 0.12)</span>
-            `;
-        } else if (mode === 'terrace') {
-            title.textContent = `Slide 5: Tide-Stage Gate ${this.tideGateOn ? 'ACTIVE (≤ 1.25 m)' : 'OFF (Sub-MLLW Exposed)'}`;
-            desc.textContent = this.tideGateOn
-                ? 'Sub-MLLW Pass 7217373 excluded deterministically; near-MHW passes align to Scripps RTK within 5.28–6.30 m.'
-                : 'Dashed Coral line shows Pass 7217373 (−0.101 m tide) overshooting +75 m seaward at T#9 San Luis Rey ebb bar.';
-            sw.innerHTML = `
-                <span class="swatch-item"><i class="swatch-line" style="background:#FFFFFF"></i> Scripps RTK (Apr 5)</span>
-                <span class="swatch-item"><i class="swatch-line" style="background:#38BDF8"></i> Near-MHW Pass (Apr 7)</span>
-                <span class="swatch-item"><i class="swatch-line" style="background:#C2410C"></i> Sub-MLLW Pass (Apr 2)</span>
+                <span class="swatch-item"><i class="swatch-line" style="background:#FFFFFF;border:1px solid #0B1F3A"></i> 3D GPS at Low Tide</span>
+                <span class="swatch-item"><i class="swatch-line" style="background:#38BDF8"></i> Raw 3 m Waterline (8.95 m)</span>
+                <span class="swatch-item"><i class="swatch-line" style="background:#D55E00"></i> Old Slope Guess (36.4 m)</span>
             `;
         } else {
             const s = SLIDES[this.currentSlide - 1];
             title.textContent = `Slide ${s.id}: ${s.shortTitle}`;
-            desc.textContent = 'Click any USGS transect to inspect its full Oct 2023 – Apr 2024 trajectory against blind Scripps RTK-GPS.';
+            desc.textContent = this.tideGateOn
+                ? 'Showing 27 clean mid-tide days (±0.50 m of Mean Sea Level, ~1/week) across all 3 satellite fleets — zero beach-slope math.'
+                : 'Showing all 49 clear days across every tide stage. Click any profile to compare all 3 satellites over time.';
             sw.innerHTML = `
-                <span class="swatch-item"><i class="swatch-line" style="background:#0E7490"></i> PlanetScope 3 m (Gated)</span>
-                <span class="swatch-item"><i class="swatch-line" style="background:#C2410C"></i> Sub-MLLW Flagged</span>
-                <span class="swatch-item"><i class="swatch-line" style="background:#FFFFFF"></i> Blind RTK-GPS</span>
-                <span class="swatch-item"><i class="swatch-line" style="background:#D9B99B"></i> USGS Transects (53)</span>
+                <span class="swatch-item"><i class="swatch-line" style="background:#0072B2"></i> PlanetScope 3 m</span>
+                <span class="swatch-item"><i class="swatch-line" style="background:#009E73"></i> Sentinel-2 10 m</span>
+                <span class="swatch-item"><i class="swatch-line" style="background:#E69F00"></i> Landsat 15 m</span>
+                <span class="swatch-item"><i class="swatch-line" style="background:#FFFFFF;border:1px solid #0B1F3A"></i> 3D Scripps GPS</span>
             `;
         }
     }
@@ -536,31 +588,24 @@ class OceansideGeoportal {
         const m = this.data.metrics;
         if (!m) return;
         const k = m.kpis;
-        document.getElementById('kpi-rmse-ad12').textContent = `${k.rmse_66h_ad12_m.toFixed(2)} m`;
-        document.getElementById('kpi-rmse-ad25').textContent = `${k.rmse_66h_ad25_m.toFixed(2)} m`;
-        document.getElementById('kpi-rmse-72h').textContent = `${k.rmse_72h_ad25_m.toFixed(2)} m`;
-        document.getElementById('kpi-bias').textContent = `${k.bias_66h_ad25_m > 0 ? '+' : ''}${k.bias_66h_ad25_m.toFixed(2)} m`;
-        document.getElementById('kpi-f1').textContent = k.oof_macro_f1.toFixed(3);
-        document.getElementById('kpi-slopes').textContent = `${k.slopes_inverted_n} / ${k.slopes_total_n}`;
-        document.getElementById('kpi-shift').textContent = `${k.coreg_median_shift_m.toFixed(2)} m`;
+        document.getElementById('kpi-rmse-msl').textContent = `${k.ps_msl_rmse_m.toFixed(2)} m`;
+        document.getElementById('kpi-rmse-ps').textContent = `${k.ps_72h_direct_rmse_m.toFixed(2)} m`;
+        document.getElementById('kpi-rmse-s2').textContent = `${k.s2_72h_direct_rmse_m.toFixed(2)} m`;
+        document.getElementById('kpi-rmse-ls').textContent = `${k.ls15_72h_direct_rmse_m.toFixed(2)} m`;
+        document.getElementById('kpi-shift').textContent = `${Math.round(k.coreg_lock_m * 100)} cm`;
+        document.getElementById('kpi-purity').textContent = `${k.urban_purity_pct.toFixed(1)}%`;
+        document.getElementById('kpi-noise').textContent = `${k.ps_tide_noise_drop_pct.toFixed(0)}%`;
 
-        // Ablation Chart (2-line compact labels prevent clipping in 336px sidebar)
-        const shortLabels = [
-            ['NmB (NIR−Blue)', 'AD25 · ≤66 h'],
-            ['NEG_NDWI', '72 h Ungated'],
-            ['NEG_NDWI', 'AD25 · Gated'],
-            ['NEG_NDWI', 'AD12 Riprap']
-        ];
         const ctx = document.getElementById('ablation-chart');
         if (this.ablationChart) this.ablationChart.destroy();
         this.ablationChart = new Chart(ctx, {
             type: 'bar',
             data: {
-                labels: m.ablation_comparison.map((d, i) => shortLabels[i] || d.label),
+                labels: m.direct_vs_mhw_chart.map(d => d.label),
                 datasets: [{
-                    label: 'Blind MHW RMSE (m)',
-                    data: m.ablation_comparison.map(d => d.rmse_m),
-                    backgroundColor: m.ablation_comparison.map(d => d.color),
+                    label: 'RMSE vs. 3D Scripps GPS (m)',
+                    data: m.direct_vs_mhw_chart.map(d => d.rmse_m),
+                    backgroundColor: m.direct_vs_mhw_chart.map(d => d.color),
                     borderRadius: 4
                 }]
             },
@@ -570,21 +615,30 @@ class OceansideGeoportal {
                 maintainAspectRatio: false,
                 plugins: { legend: { display: false } },
                 scales: {
-                    x: { beginAtZero: true, title: { display: true, text: 'Blind RMSE vs. Scripps RTK-GPS (m)', font: { size: 10 } } },
+                    x: { beginAtZero: true, title: { display: true, text: 'Error vs. Blind 3D Scripps GPS (m)', font: { size: 10 } } },
                     y: { ticks: { font: { size: 10 } } }
                 }
             }
         });
 
-        // 26-Strip QA Table
+        const ftbody = document.getElementById('funnel-tbody');
+        ftbody.innerHTML = m.funnel_table.map((r, idx) => `
+            <tr class="${idx === m.funnel_table.length - 1 ? 'funnel-total-row' : ''}">
+                <td><strong>${r.fleet}</strong></td>
+                <td>${r.cloud}</td>
+                <td>${r.clear}</td>
+                <td class="gate-pass">${r.msl}</td>
+            </tr>
+        `).join('');
+
         const tbody = document.getElementById('strip-qa-tbody');
-        tbody.innerHTML = m.strips.map(st => `
+        tbody.innerHTML = m.passes.map(st => `
             <tr>
                 <td>${st.utc_date}</td>
-                <td>${st.shift_m.toFixed(2)}</td>
-                <td>${st.r_before.toFixed(3)} &rarr; ${st.r_after.toFixed(3)}</td>
+                <td><span class="sensor-tag sensor-${st.sensor_code.toLowerCase()}">${st.sensor_code}</span></td>
+                <td>${st.qa_detail}</td>
                 <td>${st.z_tide_navd88_m >= 0 ? '+' : ''}${st.z_tide_navd88_m.toFixed(2)}</td>
-                <td class="${st.passes_tide_gate ? 'gate-pass' : 'gate-flag'}">${st.passes_tide_gate ? 'PASS' : 'SUB-MLLW'}</td>
+                <td class="${st.in_msl_050 ? 'gate-pass' : 'gate-flag'}">${st.in_msl_050 ? 'MID-TIDE' : 'SKIPPED'}</td>
             </tr>
         `).join('');
     }
@@ -596,8 +650,7 @@ class OceansideGeoportal {
             const p = f.properties;
             return `<option value="${p.transect_id}">T#${String(p.transect_num).padStart(2, '0')} — ${p.transect_id} (${p.coastal_regime})</option>`;
         }).join('');
-        // Pre-select T#9
-        this.selectTransectByNum(9, false);
+        this.selectTransectByNum(15, false);
     }
 
     selectTransectByNum(num, openTab = true) {
@@ -615,11 +668,11 @@ class OceansideGeoportal {
         if (feat) {
             const p = feat.properties;
             document.getElementById('tr-regime-badge').textContent = p.coastal_regime;
-            document.getElementById('tr-slope-badge').textContent = `tan β: ${p.tan_beta} (${p.slope_method})`;
-            document.getElementById('tr-excursion-badge').textContent = `Excursion: ${p.winter_excursion_m ?? '--'} m`;
+            document.getElementById('tr-obs-badge').textContent = `Mid-Tide Dates: ${p.n_msl_obs}`;
+            document.getElementById('tr-excursion-badge').textContent = `El Niño Range: ${p.elnino_excursion_m ?? '--'} m`;
 
             this.layers.highlight.clearLayers();
-            L.geoJSON(feat, { style: { color: '#38BDF8', weight: 4.5, opacity: 1 } }).addTo(this.layers.highlight);
+            L.geoJSON(feat, { style: { color: '#38BDF8', weight: 4.8, opacity: 1 } }).addTo(this.layers.highlight);
             if (openTab) {
                 const c = feat.geometry.coordinates;
                 this.flyTo([(c[0][1] + c[c.length - 1][1]) / 2, (c[0][0] + c[c.length - 1][0]) / 2], 16);
@@ -632,14 +685,26 @@ class OceansideGeoportal {
     renderTransectChart(tid) {
         const prof = this.data.metrics?.transect_profiles?.[tid];
         if (!prof) return;
-        document.getElementById('transect-chart-title').textContent = `T#${prof.transect_num} (${tid}) — MHW Trajectory`;
+        const modeText = this.tideGateOn ? 'Mid-Tide (±0.50 m)' : 'All Clear Tides';
+        document.getElementById('transect-chart-title').textContent = `T#${prof.transect_num} (${tid}) — ${modeText}`;
 
-        const obs = this.tideGateOn ? prof.ps_obs.filter(o => o.gated) : prof.ps_obs;
-        const allDates = Array.from(new Set([...obs.map(o => o.date), ...prof.rtk_obs.map(r => r.date)])).sort();
-        const psAd25Map = Object.fromEntries(obs.map(o => [o.date, o.x_ad25]));
-        const psAd12Map = Object.fromEntries(obs.map(o => [o.date, o.x_ad12]));
-        const rtkMap = Object.fromEntries(prof.rtk_obs.map(r => [r.date, r.x_rtk]));
-        const gateMap = Object.fromEntries(obs.map(o => [o.date, o.gated]));
+        const filt = arr => this.tideGateOn ? arr.filter(o => o.in_msl) : arr;
+        const ps = filt(prof.ps_obs || []);
+        const s2 = filt(prof.s2_obs || []);
+        const ls = filt(prof.ls_obs || []);
+        const rtk = prof.rtk_obs || [];
+
+        const allDates = Array.from(new Set([
+            ...ps.map(o => o.date),
+            ...s2.map(o => o.date),
+            ...ls.map(o => o.date),
+            ...rtk.map(r => r.date)
+        ])).sort();
+
+        const psMap = Object.fromEntries(ps.map(o => [o.date, o.x_raw]));
+        const s2Map = Object.fromEntries(s2.map(o => [o.date, o.x_raw]));
+        const lsMap = Object.fromEntries(ls.map(o => [o.date, o.x_raw]));
+        const rtkMap = Object.fromEntries(rtk.map(r => [r.date, r.x_rtk]));
 
         const ctx = document.getElementById('transect-chart');
         if (this.transectChart) this.transectChart.destroy();
@@ -649,32 +714,47 @@ class OceansideGeoportal {
                 labels: allDates,
                 datasets: [
                     {
-                        label: 'PS 3 m AD25 (NEG_NDWI)',
-                        data: allDates.map(d => psAd25Map[d] ?? null),
-                        borderColor: '#0E7490',
-                        backgroundColor: allDates.map(d => gateMap[d] === false ? '#C2410C' : '#0E7490'),
-                        pointRadius: allDates.map(d => gateMap[d] === false ? 6 : 3.5),
-                        spanGaps: true,
-                        tension: 0.15
-                    },
-                    {
-                        label: 'PS 3 m AD12 (Riprap)',
-                        data: allDates.map(d => psAd12Map[d] ?? null),
-                        borderColor: '#0B1F3A',
-                        borderDash: [4, 3],
-                        pointRadius: 2.5,
-                        spanGaps: true,
-                        tension: 0.15
-                    },
-                    {
-                        label: 'Blind Scripps RTK-GPS',
+                        label: '3D GPS Walk (MSL)',
                         data: allDates.map(d => rtkMap[d] ?? null),
-                        borderColor: '#C2410C',
-                        backgroundColor: '#FFFFFF',
-                        borderWidth: 2.5,
+                        borderColor: '#0B1F3A',
+                        backgroundColor: '#F59E0B',
+                        borderWidth: 2,
                         pointStyle: 'rectRot',
                         pointRadius: 6,
-                        showLine: false
+                        spanGaps: true,
+                        tension: 0.1
+                    },
+                    {
+                        label: 'PlanetScope 3 m',
+                        data: allDates.map(d => psMap[d] ?? null),
+                        borderColor: '#0072B2',
+                        backgroundColor: '#0072B2',
+                        pointStyle: 'circle',
+                        pointRadius: 4,
+                        spanGaps: true,
+                        tension: 0.15
+                    },
+                    {
+                        label: 'Sentinel-2 10 m',
+                        data: allDates.map(d => s2Map[d] ?? null),
+                        borderColor: '#009E73',
+                        backgroundColor: '#009E73',
+                        borderDash: [4, 3],
+                        pointStyle: 'rect',
+                        pointRadius: 4,
+                        spanGaps: true,
+                        tension: 0.15
+                    },
+                    {
+                        label: 'Landsat 8/9 15 m',
+                        data: allDates.map(d => lsMap[d] ?? null),
+                        borderColor: '#E69F00',
+                        backgroundColor: '#E69F00',
+                        borderDash: [2, 3],
+                        pointStyle: 'triangle',
+                        pointRadius: 5,
+                        spanGaps: true,
+                        tension: 0.15
                     }
                 ]
             },
@@ -683,7 +763,7 @@ class OceansideGeoportal {
                 maintainAspectRatio: false,
                 plugins: { legend: { position: 'top', labels: { boxWidth: 10, font: { size: 10 } } } },
                 scales: {
-                    y: { title: { display: true, text: 'Cross-Shore MHW (m)', font: { size: 10 } } },
+                    y: { title: { display: true, text: 'Beach Width / Waterline Position (m)', font: { size: 10 } } },
                     x: { ticks: { maxTicksLimit: 8, font: { size: 9 } } }
                 }
             }
@@ -693,14 +773,14 @@ class OceansideGeoportal {
     populateMediaGallery() {
         const gal = document.getElementById('figure-gallery');
         gal.innerHTML = '';
-        SLIDES.slice(0, 5).forEach(s => {
+        GALLERY_FIGURES.forEach(item => {
             const card = document.createElement('div');
             card.className = 'gallery-item';
             card.innerHTML = `
-                <img src="${s.figure}" alt="${s.shortTitle}" loading="lazy" />
-                <div class="gallery-item-meta">Slide ${s.id} &middot; ${s.shortTitle}</div>
+                <img src="${item.src}" alt="${item.title}" loading="lazy" />
+                <div class="gallery-item-meta">${item.title}</div>
             `;
-            card.addEventListener('click', () => this.openLightbox(s.figure, s.caption));
+            card.addEventListener('click', () => this.openLightbox(item.src, item.caption));
             gal.appendChild(card);
         });
     }

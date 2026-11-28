@@ -616,9 +616,28 @@ input:focus-visible {
     padding: 8px 10px;
 }
 
-.kpi-card-teal { border-left-color: var(--teal); }
+.kpi-card-teal { border-left-color: #0072B2; }
 .kpi-card-navy { border-left-color: var(--navy); }
+.kpi-card-green { border-left-color: #009E73; }
+.kpi-card-amber { border-left-color: #E69F00; }
 .kpi-card-coral { border-left-color: var(--coral); }
+
+.funnel-total-row {
+    background: var(--teal-soft);
+    font-weight: 700;
+}
+
+.sensor-tag {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 0.66rem;
+    font-weight: 700;
+    color: #FFFFFF;
+}
+.sensor-ps { background: #0072B2; }
+.sensor-s2 { background: #009E73; }
+.sensor-ls { background: #D97706; }
 
 .kpi-val {
     font-size: 1.15rem;

@@ -1,194 +1,177 @@
-# Oceanside Shoreline Analysis — Modelo v3 Summary (Nature Portfolio Edition)
-
-## 0. Presentation Metadata & Narrative Spine
-- **Title:** Automated Winter Shoreline Tracking on Armored Beaches with 3-m CubeSat Imagery
-- **Context Profile:** Conference / Research Briefing Talk (Nature Portfolio Edition)
-- **Target Audience:** Coastal Geomorphologists, Remote Sensing Scientists, & Coastal Hazard Managers
-- **Duration & Pacing:** 15:00 total across 6 slides (~1.5–3.5 min/slide; ~2,000 spoken words at 135 wpm)
-- **Target Delivery Format:** Google Slides (16:9 Coastal Editorial Theme + Embedded Nature Figures + Speaker Notes) + Markdown Storyboard
-- **Macro ABT (One Sentence):**
-  > **[AND]** Coastal hazard management requires meter-scale shoreline tracking through winter storm cycles, **and** public Landsat (`30 m`) and Sentinel-2 (`10 m`) missions delineate waterlines reliably with `SWIR1` bands, **BUT** single `10–30 m` pixels blur narrow (`< 25 m`) armored beaches while `3.0 m` PlanetScope CubeSats lack `SWIR`, exhibit `1–4+ m` pointing jitter, and previously required multi-year `TOA` archives plus manual visual screening; **THEREFORE**, our fully automated single-winter surface-reflectance pipeline (`Modelo v3`) achieves `5.28–6.30 m` blind RMSE near Mean High Water (`<= 66 h`) and establishes a deterministic sub-`MLLW` tide-stage gate for operational monitoring.
-- **S.T.A.R. Moment (Duarte):** Slide 5 (`Fig. 5`) — proving that the `66-h` to `72-h` RMSE jump (`6.30 m -> 16.56 m`) is not an algorithm failure, but a single sub-`MLLW` (`-0.101 m`) pass projecting linearly across a flat low-tide terrace (`+79 m` ebb-bar bias at T#9), eliminated deterministically by one tide-stage gate (`|z_tide - Z_MHW| <= 1.25 m`).
-- **Coastal Editorial Aesthetic Palette:**
-  - Deep Pacific Navy `#0B1F3A` (hero/closing canvas, primary accents)
-  - Warm Coastal Paper `#F7F9FB` (content canvas, seamless with Nature figures)
-  - Pacific Teal `#0E7490` (primary insight accent: `NEG_NDWI`, near-`MHW` accuracy)
-  - Warm Beach Sand `#F5EFE6` / `#D9B99B` (coastal horizon divider & secondary cards)
-  - Alert Coral `#C2410C` (tension / "BUT" highlight: sub-`MLLW` terrace outliers, riprap mixing)
-  - Driftwood Slate `#64748B` (footers, citations, subtle metadata)
-
+---
+title: "Mapping Coastlines Automatically From Space — Without Slope Guesswork"
+subtitle: "Combining PlanetScope (3 m), Sentinel-2 (10 m) & Landsat (15–30 m) · Tested at Oceanside, CA"
+duration: "13:45 (15:00 max)"
+deck_id: "1uGMwaSAsLcZGeTMmyGrfepOAWsnLOBPIYi-zfYH_ZbM"
 ---
 
-## 1. Narrative Arc Overview
-| Slide # | Beat (ABT / Sparkline) | Assertion Headline (<= 2 lines) | Visual Evidence Type | Est. Time |
-| :--- | :--- | :--- | :--- | :--- |
-| 1 | Title & Hook | Automated Winter Shoreline Tracking on Armored Beaches with 3-m CubeSat Imagery | Fig. 1 Oceanside study area preview | 1:30 |
-| 2 | AND / BUT (Tension) | Public 10–30 m pixels blur narrow armored beaches, whereas 3-m CubeSats resolve the foreshore. | Fig. 2 Multi-sensor riprap zoom (L9 / S2 / PS) | 2:30 |
-| 3 | THEREFORE (Method) | Five automated SR adaptations replace manual curation and multi-year archives in one winter. | Fig. 4 Modelo v3 automated pipeline | 3:00 |
-| 4 | Proof (Intrinsic Audit) | Every pipeline stage passes blind intrinsic verification gates before touching RTK-GPS surveys. | Extended Data Fig. 1 OOF MLP & PS-Only slopes | 2:30 |
-| 5 | S.T.A.R. Moment | Modelo v3 reaches 5.28–6.30 m blind RMSE near MHW; sub-MLLW terraces drive 72-h outliers. | Fig. 5 66-h vs 72-h terrace anatomy | 3:30 |
-| 6 | Resolution (Impact) | Automated 3-m SR tracking unlocks storm-scale monitoring across narrow armored coastlines. | 3-pillar operational synthesis + benchmark strip | 2:00 |
+## Mapping Coastlines Automatically From Space — Without Slope Guesswork
 
----
+- General Cloud + Python Tool (`PlanetScope` · `Sentinel-2` · `Landsat`)
+- Test Site: Oceanside, CA (`53` Profiles: Wide Sand + Narrow Rock Wall)
+- Checked Blind Against Monthly 3D GPS Beach Walks
 
-## 2. Slide-by-Slide Blueprint & Full 15-Minute Scripts
+![Study Area](../../Modelo v3/Maps/nature_edition/fig1_study_area_multisensor_nature.png)
 
----
-## Automated Winter Shoreline Tracking on Armored Beaches with 3-m CubeSat Imagery
+<!--
+Deck Metadata & Macro Narrative:
+Context: GIST 250 Final Presentation (13:45 target, 15:00 max, 7 slides, general audience).
+Story Arc: [AND] Coastal towns need weekly shoreline maps and satellites photograph every coast, [BUT] free 10-to-30 m pixels blur narrow rock-backed beaches while old high-tide slope formulas add up to 28 m of fake math error at low tide; [THEREFORE] our automated workflow locks 3-m CubeSats to city streets, checks waterlines at the real water height (proving ~4 m mid-tide and 6 m overall accuracy), and combines three satellite fleets near mid-tide (~1 shoreline/week) to track 30 m of El Niño beach loss—leaving sandbar slope physics for the Capstone.
 
-- **Narrative Beat:** Title & Opening Hook (What Is -> Stakes)
-- **Visual Evidence Spec:** Dark Pacific Navy (`#0B1F3A`) hero canvas with a thin Warm Beach Sand (`#D9B99B`) and Pacific Teal (`#0E7490`) coastal horizon bar; right-hand framed `Fig. 1` (`fig1_study_area_rtk_coverage_nature.png`) showing the 53 USGS transects and regional NOAA/CDIP network.
-- **On-Screen Text (<= 30 words):**
-  - Oceanside Littoral Cell, California | 2023–24 El Niño Winter
-  - Modelo v3 Standalone PlanetScope Rebuild (Nature Portfolio Edition)
-  - 53 USGS Transects · 3.0 m SuperDove SR · Blind Scripps RTK-GPS
-- **Citation / Footer:** Oceanside Littoral Cell (2.20 km², EPSG:26911) | Oct 2023 – Apr 2024 UTC
+[Time: 0:00 – 1:30]
+Good morning everyone. Imagine walking out to your local beach after a winter storm and seeing that thirty meters of sand has vanished. Coastal towns need to know where the water meets the beach week by week. Walking the sand with survey gear gives exact answers, but crews can only do that once a month.
 
-<!-- Speaker Notes:
-[Time: 0:00 – 1:30 | ~200 words]
+In this course, I built an automated tool in Google Earth Engine and Python that traces the water's edge from space. It works on any coastline and in any season by combining three satellite fleets: Landsat, Sentinel-2, and PlanetScope.
 
-Good morning everyone. Along heavily urbanized coastlines like Southern California, a single winter atmospheric river can strip ten to twenty meters of sand overnight—exposing rail corridors, beachfront roads, and granite revetments to wave impact. Managing that coastal hazard requires frequent, meter-scale shoreline observations.
+To test our tool under both easy and hard conditions at once, we ran it along nearly four kilometers of Oceanside, California. In the north, Oceanside has a wide sandy beach almost three hundred meters across. In the south, waves push right up against dark rock walls, leaving a narrow strip of dry sand.
 
-Today I am presenting Modelo v3, a fully automated, single-winter shoreline tracking pipeline built for 3-meter PlanetScope SuperDove surface-reflectance imagery, evaluated blind along the Oceanside Littoral Cell during the 2023–24 El Niño winter.
+Best of all, we checked every satellite line against real three-dimensional GPS beach walks from Scripps. And we locked those GPS files away in code until our very last step, so we could never tune our tool to the answers.
 
-Look at the study area on the right. Across just 3.9 kilometers and 53 USGS shore-normal transects, Oceanside captures two starkly contrasting coastal regimes in a single satellite pass: a wide, accretive sandy fillet up to 293 meters wide near Oceanside Harbor in the north, and a narrow, sediment-starved southern reach backed by granite riprap revetments where dry sand pinches down to less than a meter at high tide.
-
-To keep this evaluation strictly honest, we paired seven months of SuperDove passes with six fixed-RTK mobile GPS surveys from Scripps Institution of Oceanography—132 Mean High Water crossings—locked behind automated code guards until final validation.
-
-Transition Bridge -> Slide 2: "So why can't we simply monitor this armored reach with free public satellites like Landsat or Sentinel-2?"
+Transition: Let's zoom in to see why we need three different satellites in the first place.
 -->
 
 ---
-## Public 10–30 m pixels blur narrow armored beaches, whereas 3-m CubeSats resolve the foreshore.
 
-- **Narrative Beat:** AND / BUT (Spatial Resolution vs. Radiometric Tension)
-- **Visual Evidence Spec:** `Fig. 2` (`fig2_multisensor_riprap_zoom_nature.png`) left 65% canvas comparing native unsmoothed pixels over T#27–T#33: Landsat 9 (`30 m`), Sentinel-2 (`10 m`), and PlanetScope (`3.0 m`). Right 30% holds 3 coastal callout cards (Teal for resolution gain, Coral for CubeSat barriers).
-- **On-Screen Text (<= 30 words):**
-  - **0.2–25 m** — Southern riprap dry-beach width (1 public pixel mixes rock, sand, surf)
-  - **3–8 px** — Foreshore cells resolved by 3.0 m SuperDove
-  - **CubeSat Barriers** — No SWIR, 1–4+ m jitter, SR breaks TOA weights
-- **Citation / Footer:** Fig. 2 | Native pixel scale at Oceanside Pier South (T#27–T#33, Apr 2024)
+## Free 10–30 m satellites blur narrow rock-backed beaches; 3-m CubeSats see the sand.
 
-<!-- Speaker Notes:
-[Time: 1:30 – 4:00 | ~335 words]
+- **Landsat (`15–30 m`):** Basketball-court pixels blur rock & surf (`15 m` error)
+- **Sentinel-2 (`10 m`):** Reliable every 5 days (`11 m` error, `25` dates)
+- **PlanetScope (`3 m`):** Car-lane pixels see narrow sand (`4–6 m` error)
 
-This comparison south of Oceanside Pier answers that question immediately. All three panels show unsmoothed, native-resolution pixels over transects 27 through 33 during April 2024, where dry beach width narrows to between 0.2 and 22 meters against granite riprap.
+![Multi-Sensor Zoom](../../Modelo v3/Maps/nature_edition/fig2_multisensor_riprap_zoom_nature.png)
 
-Start on the left in Panel A with Landsat 9 at 30 meters. Public missions like Landsat and Sentinel-2 are the gold standard for global shoreline mapping because they carry short-wave infrared bands around 1610 nanometers, where liquid water absorbs almost all incoming light, and they enjoy native sub-half-pixel orthorectification. AND on wide sandy beaches, they perform wonderfully.
+<!--
+[Time: 1:30 – 3:30]
+This close-up south of Oceanside Pier shows the exact same stretch of narrow beach seen by all three satellite fleets. Here, the dry sand is narrower than a tennis court, backed by dark granite boulders.
 
-BUT look at what happens on an armored beach. A single 30-meter Landsat pixel—and even a 10-meter Sentinel-2 pixel in Panel B—simultaneously swallows granite armor, narrow dry sand, and breaking swash. Our entire plus-or-minus 50-meter search corridor is only 1.7 Landsat pixels wide.
+On the left is Landsat, a free public satellite. Each pixel covers thirty meters, about the length of a basketball court, or fifteen meters when sharpened. In the middle is Sentinel-2, another free mission with ten-meter pixels. Both satellites carry a special infrared light sensor that water absorbs like a sponge. On wide sandy beaches, they work great.
 
-Now shift your eye to Panel C: PlanetScope SuperDove at 3.0 meters. Suddenly the foreshore spans 3 to 8 independent pixels, cleanly separating the riprap toe from the wet-dry waterline. Even better, that 3-meter density lets us narrow our alongshore sampling window from 25 meters down to 12 meters—shown in green—avoiding spatial corner-smoothing across irregular rock revetments.
+But look at what happens on a narrow beach. One big Landsat or Sentinel-2 pixel mixes dark rock, dry sand, and white surf foam into a single blurry square. Plus, winter clouds left us only ten clear Landsat days in seven months.
 
-However, moving to commercial CubeSats introduces three severe physical hurdles. First, SuperDove lacks a SWIR band; its 865-nanometer near-infrared channel penetrates shallow swash. Second, CubeSat attitude jitter shifts raw scenes by 1 to 4 meters or more, contaminating shoreline trends unless anchored to stationary ground targets. Third, atmospheric correction removes blue Rayleigh scatter—dropping median ocean Blue reflectance from 0.111 in TOA down to 0.023 in surface reflectance—which breaks legacy pre-trained TOA neural classifiers. Previously, reaching 3.5 to 4.7 meter accuracy required multi-year TOA archives and interactive human visual screening.
+Now look at PlanetScope on the right. Fleets of shoebox-sized CubeSats take photos at three-meter resolution, roughly the width of a car lane. Suddenly we fit three to eight sharp pixels across that narrow sand!
 
-Transition Bridge -> Slide 3: "To overcome all three barriers in a single winter without a single manual click, we rebuilt the pipeline from the ground up in Modelo v3."
+However, those tiny cameras bring two headaches. First, they wobble by a few meters between orbits. Second, they lack that special water-absorbing infrared sensor, so bright city roofs and dark wet rocks can fool older computer models.
+
+Transition: Solving those two camera headaches led us to an even bigger realization about how scientists test satellite shorelines.
 -->
 
 ---
-## Five automated SR adaptations replace manual curation and multi-year archives in one winter.
 
-- **Narrative Beat:** THEREFORE (End-to-End Automated Pipeline Architecture)
-- **Visual Evidence Spec:** `Fig. 4` (`fig4_modelo_v3_workflow.png`) left 65% canvas showing the 4-stage `Modelo v3` architecture with red bold-bordered `[V3]` adaptation nodes. Right 30% holds 3 stacked Navy/Teal step-summary cards.
-- **On-Screen Text (<= 30 words):**
-  - **P0–P1 Align** — Strip mosaic (56→46) + 0.05 px urban NCC lock to Sentinel-2 B4
-  - **P2–P3 Extract** — Purged OOF MLP + NEG_NDWI + deterministic 6-state QC
-  - **P4–P5 Blind** — Single-winter PS-Only slopes; AST + audit-hook RTK lock
-- **Citation / Footer:** Fig. 4 | Modelo v3 standalone architecture (Steps P0–P5; 0 km² extra API quota)
+## Our workflow traces the water's edge directly and skips beach-slope guesswork.
 
-<!-- Speaker Notes:
-[Time: 4:00 – 7:00 | ~400 words]
+- **1–2 Align:** Cloud clip -> street lock -> sand vs. rock
+- **3–4 Filter:** Trace lines (`49` d) -> mid-tide (`~1/wk`)
+- **5 Check:** Test vs. 3D GPS (sandbar math -> Capstone)
 
-Here is the complete Modelo v3 architecture, mapped directly onto the four-stage CoastSat structure. Every red-bordered box marked V3 represents a targeted adaptation engineered specifically for automated 3-meter surface-reflectance processing across a single winter.
+![Multi-Sensor Architecture](../../Modelo v3/Maps/nature_edition/fig4_multisensor_v3_1_architecture_nature.png)
 
-Starting at the top in Steps P0 and P1: commercial CubeSats split single orbital passes into consecutive two-second frames, which inflates apparent scene counts. We first grouped 56 pre-delivered 16-band SuperDove scenes in Google Earth Engine—using zero extra API quota—into 46 unique orbital strips, retaining 26 clear strips with at least 80 percent cloud-free coverage. Next, because Oceanside's inland urban strip is only 48 to 85 meters deep—too narrow for standard 384-meter AROSICS windows without spilling into breaking surf—we lock each strip to orthorectified Sentinel-2 Band 4 using 3-stage masked normalized cross-correlation down to 0.05 pixels, gated strictly by Pearson correlation and SSIM improvement.
+<!--
+[Time: 3:30 – 5:45]
+When a satellite snaps a photo, it catches the water at whatever height the tide happened to be that minute. In the past, most studies used a simple straight-line beach slope to shift that waterline up the beach to high tide before checking accuracy.
 
-Moving to Stage 2, Step P2: rather than importing broken Australian TOA weights or hand-drawing training polygons, we train a 5-fold chronological out-of-fold multilayer perceptron directly on 16 surface-reflectance and local-texture features. Crucially, we enforce a strict 24-hour temporal embargo between training and evaluation strips and construct mutually exclusive seeds that explicitly separate bright urban roofs and dark granite riprap from sand and foam.
+Feedback from coastal engineer David Gutiérrez Barceló helped us spot the trap in that habit. Shifting lines up the beach mixes two totally different jobs. Job one is image work: did we put the line on the true water's edge in the photo? That is our job in this course. Job two is sand physics: what shape is the underwater sandbar? That belongs in our upcoming Capstone project.
 
-In Stage 3, Step P3: we replace static buffers with a tide-following 2D ribbon centered on expected waterline position, benchmark Green II minus NIR—NEG_NDWI—against canonical NIR minus Blue at Peak Fraction 0.70, and replace interactive human keep-or-discard popups with a deterministic 6-state dispersion quality filter at both plus-or-minus 25 meters and riprap-adapted 12 meters.
+So we built a clean five-step workflow. First, we clip only our small beach strip in Google's cloud, avoiding giant downloads. Second, we lock every CubeSat photo onto fixed city streets and rooftops so camera wobble disappears.
 
-Finally, in Stages 4 and 5: because seven winter months cannot support multi-year spectral slope inversion, Step P4 uses a 10-day Gaussian high-pass filter to separate rapid tidal excursions from seasonal storm erosion—inverting beach slopes 100 percent from PlanetScope alone, paired with Stockdon wave runup from offshore buoy CDIP 045. Throughout Steps P0 to P4, static AST checks and Python runtime audit hooks physically block any file read of the Scripps RTK surveys until blind scoring in Step P5.
+Third, a machine-learning model separates city roofs and dark rocks from beach sand, then traces a smooth waterline across all three satellite fleets.
 
-Transition Bridge -> Slide 4: "Before we ever unlocked those RTK surveys, every intermediate stage had to prove itself on standalone intrinsic verification gates."
+Fourth, for week-to-week tracking, we simply keep photos taken near mid-tide, or Mean Sea Level. And fifth, we check our raw waterlines directly against 3D GPS beach walks at the exact height the water stood during each photo.
+
+Transition: Before we ever opened those GPS walks, we made every image step prove itself on its own.
 -->
 
 ---
-## Every pipeline stage passes blind intrinsic verification gates before touching RTK-GPS surveys.
 
-- **Narrative Beat:** Proof of Rigor (Intrinsic Pre-Validation Audit)
-- **Visual Evidence Spec:** `Extended Data Fig. 1` (`ed_fig1_step_p2_mlp_step_p4_slopes_nature.png`) left 65% canvas showing (a) OOF 4-class segmentation, (b) PS-Only inverted intertidal slopes (`tan β`), and (c) urban roof/riprap holdout zoom. Right 30% holds 3 high-contrast KPI stat cards.
-- **On-Screen Text (<= 30 words):**
-  - **0.935** — OOF seed Macro-F1 (96.0% urban holdout purity; 3.3% false sand)
-  - **69.8%** — Transects inverted (37/53) from 2.13 m winter tide spread
-  - **−60% Error** — NEG_NDWI halves near-MHW RMSE (17.14 → 6.30 m)
-- **Citation / Footer:** Extended Data Fig. 1 & Table 4 | Zero RTK-GPS access prior to Step P5
+## Two automatic filters narrow 122 satellite scenes to 27 clean mid-tide days.
 
-<!-- Speaker Notes:
-[Time: 7:00 – 9:30 | ~335 words]
+- **Funnel:** `122` scenes -> `49` clear days -> `27` mid-tide (`~1/wk`)
+- **`15 cm` Lock:** `26/26` CubeSats aligned to city streets
+- **`96%` Split:** Separates city roofs & boulders from sand
 
-This figure summarizes our blind pre-validation audit—everything you see here was verified with zero access to field GPS data.
+![Funnel & Quality Checks](../../Modelo v3/Maps/nature_edition/fig4b_multisensor_image_funnel_nature.png)
 
-First, in Step P1 alignment, 26 out of 26 usable strips—100 percent—passed our correlation and structural-similarity gate, correcting a median pointing shift of 1.83 meters and up to 3.79 meters, while lifting median urban Pearson r from 0.928 to 0.941.
+<!--
+[Time: 5:45 – 7:45]
+Before we ever opened the field GPS files, our scripts ran every image through strict quality checks and two simple filters.
 
-Second, look at Panel A and Panel C for Step P2 classification on the April 7 pass. Across all five chronologically purged folds—with a minimum 24.02-hour separation—our surface-reflectance MLP achieved a seed Macro-F1 of 0.935. More importantly, on completely untouched geometric holdouts more than 35 meters inland, urban Other purity reached 96.0 percent with only 3.3 percent false sand, passing our 5 percent gate. In Panel C, you can see bright white rooftops and dark granite riprap cleanly assigned to Other rather than leaking into sand or foam.
+Look at the image funnel in the center across our seven-month test season. We started with one hundred twenty-two satellite scenes in the cloud: fifty-six from PlanetScope, forty from Sentinel-2, and twenty-six from Landsat.
 
-Third, look at Panel B for Step P4 slope inversion. Across our 26 clear winter passes, verified NOAA water levels at La Jolla spanned 2.13 meters. Using our 10-day high-pass filter and seven ordered identifiability gates, NEG_NDWI successfully inverted single-winter beach slopes on 37 of 53 transects—69.8 percent—falling back to the 0.042 California prior only where data were sparse. Visually, the ColorBrewer ramp recovers real Oceanside geomorphology without ever seeing a GPS point: gentle slopes of 0.020 to 0.065 along the wide northern sandy fillet, steepening to 0.110 to 0.200 along the southern scarps and riprap.
+First, our cloud filter threw out foggy and stormy passes, leaving sixty-one clear passes across forty-nine unique days—about seven clear views every month. Second, our mid-tide filter kept only passes near Mean Sea Level: ten from PlanetScope, sixteen from Sentinel-2, and five from Landsat. Together, that gave us twenty-seven clean mid-tide days—roughly one every single week—without needing any beach-slope math!
 
-And when we finally unlocked blind Step P5 scoring, switching from canonical NIR minus Blue to Green II minus NIR cut near-MHW RMSE by more than 60 percent—from 17.14 meters down to 6.30 meters—while raising valid contour yield from 56.7 to 66.7 percent.
+Meanwhile, every kept image had to prove its own quality on the left. All twenty-six clear CubeSat strips locked onto fixed city streets within fifteen centimeters, removing nearly two meters of camera wobble. And our neural network separated bright city roofs and dark boulders from beach sand with ninety-six percent accuracy—all while code locks kept the GPS survey files completely hidden.
 
-Transition Bridge -> Slide 5: "That brings us to our most revealing physical finding: why does accuracy sit at 5 to 6 meters within 66 hours, yet jump to 16.6 meters at 72 hours?"
+Transition: Once those checks passed, we unlocked the 3D GPS beach profiles—and the results explained everything.
 -->
 
 ---
-## Modelo v3 reaches 5.28–6.30 m blind RMSE near MHW; sub-MLLW terraces drive 72-h outliers.
 
-- **Narrative Beat:** S.T.A.R. Moment (Sparkline Climax: Accuracy Triumph + Physical Failure Anatomy)
-- **Visual Evidence Spec:** `Fig. 5` (`fig5_66h_vs_72h_terrace_anatomy_nature.png`) left 65% canvas showing (a) near-MHW Pass `7227666` (`5.01 m`), (b) sub-MLLW Pass `7217373` (`23.42 m`), (c) alongshore error profile across T#1–T#53, and (d) concave low-tide terrace schematic. Right 30% holds 3 contrasting Teal/Coral cards.
-- **On-Screen Text (<= 30 words):**
-  - **5.28 m** — <= 66 h riprap RMSE (AD12); 6.30 m AD25 (−0.11 m bias)
-  - **16.56 m** — 72 h RMSE driven by 1 sub-MLLW pass (−0.101 m tide)
-  - **Tide Gate** — Flag |z_tide − Z_MHW| > 1.25 m deterministically
-- **Citation / Footer:** Fig. 5 & Table 2 | Blind Scripps RTK-GPS validation (6 surveys, n = 132 MHW crossings)
+## Checking at the photo's real water height proves 4-to-6-meter accuracy on 3-m imagery.
 
-<!-- Speaker Notes:
-[Time: 9:30 – 13:00 | ~465 words]
+- **Mid-Tide:** PlanetScope `3.9 m` (~1 car) · `6.1 m` overall
+- **Beats Public:** Outperforms Sentinel-2 (`10.9 m`) & Landsat (`15.1 m`)
+- **Low-Tide Check:** Apr 02 drops `36.4 m` to `8.95 m`
 
-This is the centerpiece finding of Modelo v3. When we evaluated blind against Scripps Mean High Water surveys, expanding the time-coincidence window by just six hours—from 66 hours to 72 hours—left median absolute error virtually unchanged around 4.2 to 4.6 meters, yet tripled RMSE from 6.30 meters to 16.56 meters. Rather than hiding that tail error or hand-deleting bad scenes, we disaggregated all three matched orbital passes to diagnose the exact physics.
+![Direct Validation & Near-MSL](../../Modelo v3/Maps/nature_edition/fig5_multisensor_direct_vs_mhw_and_msl_nature.png)
 
-Start in Panel A: Pass 7227666 on April 7, acquired 48 hours after the April 5 GPS walk. Tide elevation was plus 0.998 meters NAVD88—just 35 centimeters below Mean High Water—requiring less than 9 meters of horizontal slope projection. Even under energetic 2.28-meter swell, incorporating 20 percent Stockdon wave runup lowered RMSE from 6.72 meters down to 5.01 meters. Pooling both near-MHW passes within 66 hours gives 6.30 meters RMSE at standard 25-meter sampling with near-zero bias of minus 0.11 meters—and narrowing to the 12-meter riprap window lowers RMSE further to 5.28 meters, squarely matching recent automated PlanetScope benchmarks of 5 to 7 meters.
+<!--
+[Time: 7:45 – 10:15]
+Earlier in the quarter, our three-day CubeSat error looked disappointing—over sixteen meters off! Why? Because one of our April photos happened at a very low tide, when the ocean pulled far out across a flat underwater sandbar.
 
-Now contrast that with Panel B: Pass 7217373 on April 2, 71.4 hours before the survey. That single pass happened to capture the lowest tide of our entire 46-strip winter record: minus 0.101 meters NAVD88—below Mean Lower Low Water, and 1.45 meters vertically below MHW. Look at the alongshore error profile in Panel C, where the green band marks plus-or-minus 3 PlanetScope pixels. While most transects stay near zero, errors explode to plus 79 meters seaward across the San Luis Rey River ebb bar at transect 9, and minus 21 to 27 meters landward at the steep southern riprap toe.
+Look at the aerial map on the left from April second. When we used the old method—drawing a straight-line slope to guess where high tide would sit—that straight line overshot the flat sandbar and missed by thirty-six meters! Those orange squares sit way out in the surf.
 
-Panel D explains the geometry in one glance. On a concave beach profile, a sub-MLLW tide exposes a flat low-tide bar and terrace. When any linear tidal correction projects 1.45 meters vertically—roughly 34 meters horizontally—using an upper-foreshore slope, it overshoots MHW seaward across flat terraces and undershoots against steep revetments.
+Now look at the blue dots on the exact same photo. When we check our satellite line against the 3D GPS beach profile at the real height of the water that morning, our error drops to under nine meters! Our line was sitting right on the water's edge the whole time. The old slope math created twenty-eight meters of fake error.
 
-The operational takeaway is clean and objective: flagging sub-MLLW acquisitions where vertical tide offset exceeds 1.25 meters eliminates this geometric failure mode deterministically—zero subjective human culling required.
+Across the whole season on the right, three-meter PlanetScope places the waterline within about four meters near mid-tide—roughly one car length—and six meters across all tides. That beats ten-meter Sentinel-2 at eleven meters and fifteen-meter Landsat at fifteen meters, especially along the narrow rock walls.
 
-Transition Bridge -> Slide 6: "Let's step back and synthesize what this means for operational coastal hazard monitoring."
+Transition: So how do we use these three satellites together over time without needing beach-slope math?
 -->
 
 ---
-## Automated 3-m SR tracking unlocks storm-scale monitoring across narrow armored coastlines.
 
-- **Narrative Beat:** Resolution & What Could Be (Operational Synthesis)
-- **Visual Evidence Spec:** Dark Pacific Navy (`#0B1F3A`) closing canvas with 3 structured coastal cards (Teal: Resolution & Accuracy, Sand: Single-Winter Autonomy, Coral: Objective Tide Gate) + bottom benchmark comparison strip (`Modelo v3` automated SR vs. legacy semi-manual TOA).
-- **On-Screen Text (<= 30 words):**
-  - **Meter-Scale Precision** — 5.28–6.30 m blind RMSE; 3.93 m median error; −0.11 m bias
-  - **Zero-GUI Autonomy** — Single winter, 0 manual edits, 0 RTK leakage
-  - **Physics-Gated Ops** — Exclude |z_tide − Z_MHW| > 1.25 m before linear projection
-- **Citation / Footer:** Reproducible Python 3.11 + DuckDB (Modelo v3) | Thank you — Questions?
+## Combining all three satellites tracks El Niño beach loss almost weekly — with zero slope math.
 
-<!-- Speaker Notes:
-[Time: 13:00 – 15:00 | ~270 words]
+- **`27` Mid-Tide Dates:** `~1/wk`, `-45%` tide noise
+- **`30 m` Storm Loss:** Caught weeks before GPS walk
+- **Capstone Next:** Sandbar physics for extreme tides
 
-To bring everything together: monitoring narrow, armored beaches through a single stormy winter no longer requires choosing between coarse public pixels and labor-intensive manual CubeSat curation.
+![Multi-Sensor El Niño Timeline](../../Modelo v3/Maps/nature_edition/fig6_multisensor_complementarity_elnino_timeline.png)
 
-Modelo v3 demonstrates three operational takeaways.
+<!--
+[Time: 10:15 – 12:30]
+This timeline shows why combining three satellite fleets is so powerful in practice. Because a satellite flies over Oceanside every few days, we can afford to be picky. We simply keep photos taken near mid-tide—within half a meter of Mean Sea Level—and skip extreme high and low tides.
 
-First, meter-scale precision on complex coastlines is achievable directly from 8-band SuperDove surface reflectance. By anchoring scenes to Sentinel-2 over narrow urban strips, replacing TOA weights with a temporally purged out-of-fold classifier, and adopting Green II minus NIR with a 12-meter riprap sampling window, we reach 5.28 to 6.30 meters blind RMSE, a 3.93-meter median error, and minus 0.11 meters bias near Mean High Water—competitive with semi-manual multi-year TOA benchmarks.
+Look at the bottom schedule first. Each colored dot is a clean mid-tide photo; the faint gray ticks are extreme tides we skipped. Landsat alone gives only five mid-tide dates in seven months. Sentinel-2 gives sixteen. PlanetScope adds ten more. Together, they give us twenty-seven mid-tide shorelines—almost one every single week—and cut tide noise nearly in half.
 
-Second, single-winter autonomy is viable without ground-truth leakage. A 10-day Gaussian high-pass filter leverages natural winter tidal range to invert beach slopes on nearly 70 percent of transects using PlanetScope alone, backed by deterministic 6-state dispersion QC and runtime audit guards.
+Now look at the middle wave chart and the top beach chart on northern Oceanside beach. In October and November, before winter storms arrived, the beach was over eighty meters wide. Both satellites and the yellow GPS diamonds agree.
 
-Third, transparency beats silent curation. Disaggregating the 66-hour versus 72-hour divergence uncovered a physical boundary condition rather than a black-box error: linear tidal projection breaks down below Mean Lower Low Water on flat low-tide terraces. Enforcing a simple, objective 1.25-meter tide-stage gate keeps operational error bounded automatically.
+Then, right at New Year's, giant El Niño swells over three meters tall hit the coast, followed by February storms. Notice how PlanetScope on January first and Sentinel-2 on January eighth caught that thirty-meter drop in beach width weeks before the GPS crew could walk the beach on January twenty-fifth!
 
-All code, invariant tests, and our eight-table DuckDB archive are fully reproducible in Python 3.11, ready to scale across California's armored littoral cells. Thank you for your attention—I welcome your questions.
+In cloudy February, the three fleets passed the baton day by day—Landsat on the fourteenth, PlanetScope on the fifteenth, and both Sentinel-2 and Landsat within about one meter of each other on the twenty-second. And on March eighth, Sentinel-2 measured 55.4 meters while the GPS walk measured 55.3 meters!
+
+Those faint gray ticks we skipped at extreme low tide? Making those useful requires modeling curved sandbars—which is the exact starting line for my upcoming Capstone project.
+
+Transition: Let's wrap up with what building this tool taught me in GIST 250.
+-->
+
+---
+
+## Course workflows turned cloud satellite archives and Python scripts into a tested coastal tool.
+
+- **Cloud + ML:** Tiny beach clips (`0` giant downloads)
+- **Plan First:** `16` code checks sync database, slides & map
+- **Capstone Ready:** Waterlines solved -> sand physics next
+
+Visual Evidence Spec: Synthesis cards & Capstone bridge.
+
+<!--
+[Time: 12:30 – 14:00]
+Stepping back, three habits from this course turned raw satellite archives into a tool anyone can inspect and reuse.
+
+First, cloud clipping and camera-matched machine learning: Google Earth Engine let us cut tiny two-square-kilometer beach strips in the cloud instead of downloading hundreds of megabytes per photo, while matching our models to each camera's light sensors.
+
+Second, writing and reviewing a clear design plan before coding: testing our plan up front caught subtle bugs early, and sixteen automated software checks now verify that our database, charts, slides, and live web map all report the exact same numbers.
+
+Third, keeping our goal focused and honest: locking away the GPS answers until the end—and checking our lines right where the water met the sand—let us finish this course with a clean, proven waterline tool, ready to tackle sandbar physics and sand volume in the Capstone.
+
+Thank you very much—I would love to take your questions!
 -->

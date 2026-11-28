@@ -18,4 +18,4 @@ jobs:
         with:
           python-version: "3.11"
       - name: Verify Python syntax
-        run: python -m py_compile config_v3.py geom_v3.py run_all_v3.py step_p*.py tests/test_v3_invariants.py
+        run: python -m py_compile config_v3.py geom_v3.py v3_1_common.py run_all_v3.py step_p*.py tests/test_v3_invariants.py tests/test_v3_1_multisensor.py
